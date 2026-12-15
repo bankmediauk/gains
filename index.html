@@ -56,12 +56,17 @@ h1{margin:0;font-weight:800;font-stretch:72%;font-size:26px;line-height:1;text-t
 .preview-day.today{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--s2))}
 .preview-day.today .preview-date{color:var(--brand)}
 .preview-day.future{opacity:.42}
+.preview-day[data-q]:not(.today){background:color-mix(in srgb,var(--q) 14%,var(--s2));border-color:color-mix(in srgb,var(--q) 55%,var(--line))}
+.preview-day.today[data-q]{background:color-mix(in srgb,var(--q) 18%,var(--s2))}
+.cd[data-q]:not(.sel){background:color-mix(in srgb,var(--q) 14%,var(--s2))}
+.cd[data-q]:not(.sel):not(.td){border-color:color-mix(in srgb,var(--q) 55%,var(--line))}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px}
 .mod.expanded .activity-preview{display:none}
 .mod:not(.expanded) .legend,.mod:not(.expanded) #dayDetail{display:none}
 .mod.expanded .fold{padding-top:8px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 2px 0;font-size:11px;color:var(--mut)}
 .legend span{display:flex;align-items:center;gap:6px}.legend em{font-style:normal;font-weight:800;color:#fff;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:9px}
-.cal-grad{display:inline-block;width:28px;height:4px;border-radius:3px;background:linear-gradient(90deg,#ff6a1a 0%,#f5c518 50%,#20e66b 100%)}
+.cal-grad{display:inline-block;width:28px;height:4px;border-radius:3px;background:linear-gradient(90deg,#ee3b24 0%,#ff9a1f 25%,#f5c518 50%,#20e66b 75%,#0a8f45 100%)}
 .cnav{display:flex;align-items:center;justify-content:space-between;padding:11px 2px 13px;border-top:1px solid var(--line);margin-top:2px}
 .cnav b{font-weight:700;font-size:15px}.cnav small{color:var(--mut);font-size:12px;margin-left:8px}
 .cnav button{width:34px;height:34px;border-radius:8px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font-size:19px;padding:0;cursor:pointer}.cnav button:disabled{opacity:.25}
@@ -94,7 +99,7 @@ h1{margin:0;font-weight:800;font-stretch:72%;font-size:26px;line-height:1;text-t
 .k-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-5px}
 .k-chart-head small{font-size:11px;color:var(--mut)}
 .k-chart-key{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--mut);white-space:nowrap}
-.k-chart-scale{width:42px;height:6px;border-radius:99px;background:linear-gradient(90deg,#ff6a1a 0%,#f5c518 52%,#20e66b 100%);display:inline-block}
+.k-chart-scale{width:42px;height:6px;border-radius:99px;background:linear-gradient(90deg,#ee3b24 0%,#ff9a1f 25%,#f5c518 50%,#20e66b 75%,#0a8f45 100%);display:inline-block}
 .k-chart-key b{font-weight:700;color:var(--ink)}
 /* forms */
 .page{display:flex;flex-direction:column;gap:18px;padding-top:6px}.page h2{font-size:24px;font-weight:800;font-stretch:72%;text-transform:uppercase;letter-spacing:.01em}
@@ -125,7 +130,7 @@ nav a[aria-current]{color:var(--ink)}nav a[aria-current]::before{content:"";posi
 <section class="mod" id="mod">
 <button class="mh" id="mh" aria-expanded="false" aria-controls="calBox"><span><h2>Activity</h2><small id="mSum">Your recent activity</small></span><span class="activity-toggle" id="activityToggle"><span id="toggleLabel">View calendar</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span></button>
 <div class="activity-preview" id="activityPreview" aria-label="Last seven days of activity"></div>
-<div class="fold f-cal" id="calBox" hidden><div><div class="cnav"><button id="cPrev" aria-label="Previous month">‹</button><span><b id="calT"></b><small id="calN"></small></span><button id="cNext" aria-label="Next month">›</button></div><div id="cal" class="cal"></div><p class="cal-help">Calories are shown as numbers. A tick marks a completed workout. Weight appears only on days you recorded it, with the arrow comparing it to your previous weigh-in.</p></div></div>
+<div class="fold f-cal" id="calBox" hidden><div><div class="cnav"><button id="cPrev" aria-label="Previous month">‹</button><span><b id="calT"></b><small id="calN"></small></span><button id="cNext" aria-label="Next month">›</button></div><div id="cal" class="cal"></div><p class="cal-help">Calories are rounded to the nearest 100 (3.1k = about 3,100). Tile colour shows how the day went: target and a workout is green, one of the two is amber, neither is red. The bar along the bottom shows the calorie scale. A tick marks a completed workout. Weight appears only on days you recorded it, with the arrow comparing it to your previous weigh-in.</p></div></div>
 <div class="legend" id="legend"></div><div id="dayDetail"></div>
 </section>
 <section class="chart"><h2>Calories</h2><div id="kChart"></div><p class="mut small" id="kNote"></p></section>
@@ -165,22 +170,25 @@ const avgAt=(l,d)=>{const x=l.filter(p=>p.d<=d&&diff(p.d,d)<7);return x.length?x
 const logged=d=>{const x=D[d];return!!x&&(x.kcal!=null||x.weight!=null||x.trained)};
 const split=e=>{const m=e.match(/^(.*?)\s+(\d+x\d+.*)$/);return m?[m[1],m[2]]:[e,''];};
 
-/* Orange (low) -> Yellow (mid) -> Green (target) slider */
+/* Calorie colour scale, tied to your target:
+   target-1000 red, target-500 yellow, target green, target+500 and up deep dark green.
+   With a 3000 target that is 2000 red, 2500 yellow, 3000 green, 3500+ dark green. */
 const col=k=>{
- const T=num(P.kcalTarget);
+ const T=num(P.kcalTarget)||3000;
  if(!k)return 'var(--dim)';
- if(!T)return '#929292';
  const light=document.documentElement.dataset.theme==='light';
- if(k>=T*1.05)return light?'#08873d':'#0bb350';
- if(k>=T*.95)return light?'#0bbd51':'#20e66b';
- const r=clamp(k/(T*.95));
- // 0..0.5: Orange (24deg) -> Yellow (48deg)
- // 0.5..1.0: Yellow (48deg) -> Green (137deg)
- const hue=r<.5?24+(r/.5)*24:48+((r-.5)/.5)*89;
- const sat=light?92:94;
- const lum=light?(r<.5?46:44):(r<.5?56:52);
- return `hsl(${Math.round(hue)} ${sat}% ${lum}%)`;
+ const S=light
+  ?[[T-1000,4,85,48],[T-500,45,92,46],[T,140,85,38],[T+500,150,90,24]]
+  :[[T-1000,4,90,54],[T-500,48,95,55],[T,140,80,52],[T+500,150,85,30]];
+ if(k<=S[0][0])return `hsl(${S[0][1]} ${S[0][2]}% ${S[0][3]}%)`;
+ for(let i=1;i<S.length;i++){if(k<=S[i][0]){const a=S[i-1],b=S[i],r=(k-a[0])/(b[0]-a[0]),m=j=>Math.round(a[j]+(b[j]-a[j])*r);return `hsl(${m(1)} ${m(2)}% ${m(3)}%)`}}
+ const e=S[S.length-1];return `hsl(${e[1]} ${e[2]}% ${e[3]}%)`;
 };
+/* 3140 -> 3.1k */
+const kf=k=>k>=1000?(k/1000).toFixed(1)+'k':String(k);
+/* Day quality: target + workout = good, one of them = amber, neither = bad.
+   Today stays neutral until it is a full good day. Empty days stay neutral. */
+const dayQ=d=>{const x=D[d]||{},T=num(P.kcalTarget),t=today();if(d>t||(!x.kcal&&!x.trained))return null;const hit=!!(T&&x.kcal&&x.kcal>=T*.95),s=(hit?1:0)+(x.trained?1:0);if(d===t&&s<2)return null;return['var(--bad)','var(--warn)','var(--good)'][s]};
 
 const fillH=k=>{const T=P.kcalTarget;return k?clamp(k/(T?T*1.15:3500))*100:0};
 /* body model */
@@ -199,13 +207,13 @@ function kcalChart(el,ds){
  const have=vals.filter(Boolean),hit=have.filter(v=>target&&v>=target*.95).length,average=have.reduce((a,b)=>a+b,0)/have.length;
  const W=340,H=205,L=39,R=5,TT=12,B=27,n=ds.length;
  const maxVal=Math.max(...vals,target,1000),max=Math.ceil(maxVal/500)*500,bw=(W-L-R)/n,Y=v=>TT+(1-v/max)*(H-TT-B);
- let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Calories eaten over the last fourteen days. Bars shift from orange to yellow to green as intake nears your daily target.">`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Calories eaten over the last fourteen days. Bars shift from red to orange to yellow to green to dark green as intake rises past your daily target.">`;
  for(let v=0;v<=max;v+=500){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${v%1000===0?1:.65}" opacity="${v%1000===0?1:.65}"/><text x="${L-7}" y="${Y(v)+3.5}" text-anchor="end" style="font-size:9px">${v.toLocaleString('en-GB')}</text>`}
  vals.forEach((v,i)=>{if(!v)return;const barW=bw*.62,x=L+i*bw+(bw-barW)/2,y=Y(v),height=H-B-y;s+=`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${barW.toFixed(2)}" height="${Math.max(2,height).toFixed(2)}" rx="3" fill="${col(v)}"><title>${nice(ds[i])}: ${v.toLocaleString('en-GB')} kcal${target?` / ${target.toLocaleString('en-GB')} target`:''}</title></rect>`});
  if(target)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(target)}" y2="${Y(target)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="4 4" opacity=".65"/>`;
  for(const i of[0,3,6,9,13]){const x=L+i*bw+bw/2;s+=`<text x="${x}" y="${H-6}" text-anchor="middle" style="font-size:9px">${parse(ds[i]).getDate()}</text>`}
  el.innerHTML=s+'</svg>';
- el.insertAdjacentHTML('beforeend',`<div class="k-chart-head"><small>${target?'Daily target: <b>'+target.toLocaleString('en-GB')+' kcal</b>':'No daily target set'}</small><span class="k-chart-key">Low <i class="k-chart-scale"></i> <b>Target</b></span></div>`);
+ el.insertAdjacentHTML('beforeend',`<div class="k-chart-head"><small>${target?'Daily target: <b>'+target.toLocaleString('en-GB')+' kcal</b>':'No daily target set'}</small><span class="k-chart-key">Low <i class="k-chart-scale"></i> <b>Target+</b></span></div>`);
  $('kNote').textContent=`14-day average: ${Math.round(average).toLocaleString('en-GB')} kcal. ${target?`Target reached on ${hit} of ${have.length} logged days.`:'Set a calorie target in Setup to compare your intake.'}`;
 }
 /* calendar and daily detail */
@@ -214,19 +222,19 @@ function activityPreview(){
  const days=[...Array(7)].map((_,i)=>addDays(today(),i-6));
  const maxK=Math.max(num(P.kcalTarget)||0,...days.map(d=>D[d]?.kcal||0),1);
  $('activityPreview').innerHTML=days.map(d=>{
-  const x=D[d]||{},day=parse(d).toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2),date=parse(d).getDate(),k=x.kcal;
+  const x=D[d]||{},day=parse(d).toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2),date=parse(d).getDate(),k=x.kcal,q=dayQ(d);
   const height=k?Math.max(10,Math.round(k/maxK*31)):0;
   const colour=k?col(k):'var(--line)';
-  return `<div class="preview-day${d===today()?' today':''}${d>today()?' future':''}" title="${longDay(d)}${k!=null?': '+k.toLocaleString('en-GB')+' kcal':''}${x.trained?' · Workout completed':''}">
+  return `<div class="preview-day${d===today()?' today':''}${d>today()?' future':''}"${q?` data-q style="--q:${q}"`:''} title="${longDay(d)}${k!=null?': '+k.toLocaleString('en-GB')+' kcal':''}${x.trained?' · Workout completed':''}">
    <div class="preview-top"><b>${day}</b><span class="preview-date">${date}</span></div>
    <div class="preview-track">${k?`<i class="preview-bar" style="height:${height}px;--preview-col:${colour}"></i>`:'<i class="preview-empty"></i>'}</div>
-   <div class="preview-bottom">${k!=null?`<span class="preview-kcal">${(k>=1000?(k/1000).toFixed(1)+'k':k)}</span>`:'<span class="preview-kcal" style="color:var(--dim)">·</span>'}${x.trained?'<i class="preview-tick">✓</i>':''}</div>
+   <div class="preview-bottom">${k!=null?`<span class="preview-kcal">${kf(k)}</span>`:'<span class="preview-kcal" style="color:var(--dim)">·</span>'}${x.trained?'<i class="preview-tick">✓</i>':''}</div>
   </div>`;
  }).join('');
  const count=days.filter(d=>D[d]?.trained).length;
  $('mSum').textContent=`${count} workout${count===1?'':'s'} in the last 7 days`;
 }
-function calendar(){const t=parse(today()),m=new Date(t.getFullYear(),t.getMonth()+cm,1,12),first=(m.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();$('calT').textContent=m.toLocaleDateString('en-GB',{month:'long',year:'numeric'});$('cNext').disabled=cm>=0;const allW=weighIns();let sessions=0,h=['M','T','W','T','F','S','S'].map(c=>`<i class="dh">${c}</i>`).join('');for(let i=0;i<first;i++)h+='<i class="cal-empty"></i>';for(let k=1;k<=len;k++){const d=iso(new Date(m.getFullYear(),m.getMonth(),k,12)),x=D[d]||{};if(x.trained)sessions++;const prev=allW.filter(p=>p.d<d).at(-1),delta=x.weight!=null&&prev?x.weight-prev.w:null;const arrow=delta==null||Math.abs(delta)<.05?'':`<span class="cal-change ${delta<0?'down':'up'}">${delta>0?'↑':'↓'}</span>`;const calories=x.kcal!=null?`<span class="cal-kcal">${x.kcal.toLocaleString('en-GB')}</span>`:'';const weight=x.weight!=null?`<span class="cal-weight">${esc(fmt(x.weight))}${arrow}</span>`:'';const workout=x.trained?'<span class="cal-trained">✓</span>':'';h+=`<button type="button" data-d="${d}" class="cd${d===today()?' td':''}${d===sel?' sel':''}" aria-label="${longDay(d)}"${d>today()?' disabled':''}><span class="dn">${k}</span><span class="cal-info">${calories}${weight}</span>${workout}<i style="--c:${col(x.kcal)}"></i></button>`} $('calN').textContent=`${sessions} workout${sessions===1?'':'s'}`;$('cal').innerHTML=h;activityPreview();$('dayDetail').className=sel?'day-detail':'';$('dayDetail').innerHTML=sel?detailHtml(sel):'<p class="cal-help">Select a day to see its training, calories and weight records.</p>';$('legend').innerHTML='<span><em style="background:var(--good)">✓</em> Workout completed</span><span><i class="cal-grad"></i> Calorie intake (low → target)</span>'}
+function calendar(){const t=parse(today()),m=new Date(t.getFullYear(),t.getMonth()+cm,1,12),first=(m.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();$('calT').textContent=m.toLocaleDateString('en-GB',{month:'long',year:'numeric'});$('cNext').disabled=cm>=0;const allW=weighIns();let sessions=0,h=['M','T','W','T','F','S','S'].map(c=>`<i class="dh">${c}</i>`).join('');for(let i=0;i<first;i++)h+='<i class="cal-empty"></i>';for(let k=1;k<=len;k++){const d=iso(new Date(m.getFullYear(),m.getMonth(),k,12)),x=D[d]||{};if(x.trained)sessions++;const prev=allW.filter(p=>p.d<d).at(-1),delta=x.weight!=null&&prev?x.weight-prev.w:null;const arrow=delta==null||Math.abs(delta)<.05?'':`<span class="cal-change ${delta<0?'down':'up'}">${delta>0?'↑':'↓'}</span>`;const calories=x.kcal!=null?`<span class="cal-kcal">${kf(x.kcal)}</span>`:'';const weight=x.weight!=null?`<span class="cal-weight">${esc(fmt(x.weight))}${arrow}</span>`:'';const workout=x.trained?'<span class="cal-trained">✓</span>':'';const q=dayQ(d);h+=`<button type="button" data-d="${d}" class="cd${d===today()?' td':''}${d===sel?' sel':''}" aria-label="${longDay(d)}"${q?` data-q style="--q:${q}"`:''}${d>today()?' disabled':''}><span class="dn">${k}</span><span class="cal-info">${calories}${weight}</span>${workout}<i style="--c:${col(x.kcal)}"></i></button>`} $('calN').textContent=`${sessions} workout${sessions===1?'':'s'}`;$('cal').innerHTML=h;activityPreview();$('dayDetail').className=sel?'day-detail':'';$('dayDetail').innerHTML=sel?detailHtml(sel):'<p class="cal-help">Select a day to see its training, calories and weight records.</p>';$('legend').innerHTML='<span><i class="sw" style="background:var(--good)"></i> Target + workout</span><span><i class="sw" style="background:var(--warn)"></i> One of the two</span><span><i class="sw" style="background:var(--bad)"></i> Neither</span><span><i class="cal-grad"></i> Calorie bar</span>'}
 function strip(){}
 function setOpen(v){open=true;$('mod').classList.add('open');$('mh').setAttribute('aria-expanded','true')}
 function renderHome(){const list=weighIns(),last=list.at(-1),start=P.startKg??list[0]?.w,goal=P.goalKg,trend=last?avgAt(list,last.d):null,g0=last&&start!=null?last.w-start:null,has=goal!=null&&start!=null&&goal>start,tot=has?goal-start:1,wp=has?clamp(((trend??start)-start)/tot):0,n=has?clamp(Math.round(tot*2),6,30):0,wv=last?last.w:start??null;RI={n,st:U()==='st',big:wv==null?'-':U()==='st'?fmt(wv):(wv*lbk()).toFixed(1),unit:U()==='st'?'':U(),sub:g0==null?'':Math.abs(g0)<.05?'at your start':(g0>0?'+':'−')+fmtD(g0),up:g0>0,goal:has?fmt(goal):''};$('todayT').textContent=longDay(today());$('cap').innerHTML=has?`<b>${Math.round(wp*100)}%</b> of the way to ${esc(fmt(goal))}. Each plate is ${(tot/n*lbk()).toFixed(1)} ${U()==='kg'?'kg':'lb'}.`:'Set a start and goal weight in Setup to load the ring.';const sess=sorted().filter(d=>D[d].trained&&diff(d,today())<28),cnt=re=>clamp(sess.filter(d=>re.test(D[d].workout||'')).length/5);$('tiles').innerHTML=wk().filter(w=>!/abs|core/i.test(w.n)).slice(0,2).map(w=>`<div><span>${esc(w.n)}</span><b class="n">${sess.filter(d=>D[d].workout===w.n).length}</b><small>sessions, last 28 days</small></div>`).join('');const k7=[...Array(7)].map((_,i)=>D[addDays(today(),-i)]?.kcal).filter(v=>v!=null),avg=k7.length?k7.reduce((a,b)=>a+b)/k7.length:null,fuel=P.kcalTarget&&avg?clamp(avg/P.kcalTarget):0;tween({g:clamp(wp*.85+fuel*.15),m:clamp(sess.length/12),wp,c:{push:cnt(/push|chest|shoulder/i),pull:cnt(/pull|back/i)}});let streak=0,d=logged(today())?today():addDays(today(),-1);while(logged(d)){streak++;d=addDays(d,-1)}$('sStreak').textContent=streak;$('sAvg').textContent=avg?Math.round(avg).toLocaleString('en-GB'):'-';$('sAvg').style.color=avg?col(avg):'';$('sMonth').textContent=sorted().filter(d=>D[d].trained&&d.slice(0,7)===today().slice(0,7)).length;const target=P.kcalTarget||0,hit=[...Array(14)].map((_,i)=>D[addDays(today(),-i)]?.kcal).filter(v=>v!=null&&target&&v>=target*.95).length;$('sHit').textContent=hit;calendar();kcalChart($('kChart'),[...Array(14)].map((_,i)=>addDays(today(),i-13)))}
