@@ -156,8 +156,7 @@ const themeKey='pbp-theme';
 function applyTheme(t){const theme=t==='light'?'light':'dark';document.documentElement.dataset.theme=theme;$('themeToggle').setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');$('themeToggle').title=theme==='dark'?'Switch to light theme':'Switch to dark theme';const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='light'?'#f4f4f4':'#080808';try{localStorage.setItem(themeKey,theme)}catch{}}
 let savedTheme='dark';try{savedTheme=localStorage.getItem(themeKey)||'dark'}catch{}applyTheme(savedTheme);
 $('themeToggle').addEventListener('click',()=>{applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');draw();renderHome()});
-const WK=[{n:'Push',e:['Bench press (EZ) 3x12 at 30kg','Incline press (EZ) 3x14 at 20kg','Overhead press (EZ) 3x12 at 12kg','Skull crushers (EZ) 3x12 at 12kg','Chest fly + overhead extension (DB) 3x12 at 10kg, one set of each back to back','Lateral raises (DB) 3x8 at 5kg']},{n:'Pull',e:['Bent over row (EZ) 3x12 at 20kg','High pull (EZ) 3x10 at 15kg','Bicep curl (EZ) 3x10 at 15kg','One arm row (DB) 3x12 at 10kg','Rear delt fly + hammer curl (DB) 3x12 at 5kg, one set of each back to back']},{n:'Abs',e:['Crunches','Leg raises','Russian twists','Plank']}];
-const SEED={w:{'2026-11-25':65,'2026-12-14':66},k:{'2026-11-26':3150,'2026-11-27':2520,'2026-11-28':3430,'2026-11-29':2630,'2026-11-30':2870,'2026-12-01':2790,'2026-12-02':2570,'2026-12-03':2320,'2026-12-04':2590,'2026-12-05':2330,'2026-12-06':2860,'2026-12-07':2390,'2026-12-08':2830,'2026-12-09':3120,'2026-12-10':2140,'2026-12-11':2760,'2026-12-12':3820,'2026-12-13':2350,'2026-12-14':3140}};
+const WK=[{n:'Push',e:['Bench press 3x10','Overhead press 3x10','Incline press 3x12','Triceps pushdown 3x12','Lateral raises 3x12']},{n:'Pull',e:['Row 3x10','Lat pulldown 3x10','Face pull 3x15','Bicep curl 3x12','Hammer curl 3x12']},{n:'Legs',e:['Squat 3x8','Romanian deadlift 3x10','Lunges 3x12','Calf raises 3x15']}];
 let P={},D={},cm=0,sel=null,open=true,logDirty=false,setDirty=false,setU=null,lwSel='',lDone=[];
 const U=()=>P.unit||'kg',wk=()=>P.wk&&P.wk.length?P.wk:WK,lbk=()=>U()==='kg'?1:LB;
 function fmt(kg){if(kg==null)return'-';if(U()==='kg')return kg.toFixed(1)+' kg';const lb=kg*LB;if(U()==='lb')return lb.toFixed(1)+' lb';const t=Math.round(lb);return`${Math.floor(t/14)} st ${t%14} lb`}
@@ -269,7 +268,7 @@ $('restore').onchange=async()=>{const f=$('restore').files[0];if(!f)return;try{l
 function route(){const v=['progress','log','setup'].includes(location.hash.slice(1))?location.hash.slice(1):'progress';for(const a of document.querySelectorAll('nav a')){const on=a.hash==='#'+v;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('v-'+a.hash.slice(1)).hidden=!on}window.scrollTo(0,0)}
 $('fDate').value=today();$('fDate').max=today();addEventListener('hashchange',route);
 const l=local();if(l){P=l.profile||{};D=l.days||{}}
-try{if(!localStorage.getItem('pbp-seed2')){for(const[d,v]of Object.entries(SEED.k)){D[d]=D[d]||{};if(D[d].kcal==null)D[d].kcal=v}for(const[d,v]of Object.entries(SEED.w)){D[d]=D[d]||{};if(D[d].weight==null)D[d].weight=v}P={unit:'kg',heightCm:184,age:25,startKg:65,goalKg:72,kcalTarget:3000,...P,wk:WK};keep();localStorage.setItem('pbp-seed2','1')}}catch{}
+if(!l&&!location.hash)location.hash='setup';
 render();route();navigator.storage?.persist?.().catch(()=>{});const opened=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==opened)location.reload()});
 })();
 </script>
