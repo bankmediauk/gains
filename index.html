@@ -1,276 +1,1070 @@
-<!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Plates">
-<meta name="theme-color" content="#080808">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080808'/%3E%3Cpath d='M18 32a14 14 0 1 0 28 0' fill='none' stroke='%23ed3434' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
-<title>Plate by plate</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-<style>
-:root{--bg:#080808;--s1:#111;--s2:#191919;--s3:#242424;--line:#292929;--ink:#f5f5f5;--mut:#929292;--dim:#555;--acc:#ed3434;--brand:#ed3434;--good:#20e66b;--warn:#ffad24;--bad:#ff3838;--mus:#292929;--mus2:#383838;--nav:rgba(8,8,8,.95);--shadow:rgba(0,0,0,.22);--f:"Archivo",system-ui,sans-serif;color-scheme:dark}
-:root[data-theme="light"]{--bg:#f4f4f4;--s1:#fff;--s2:#eee;--s3:#e4e4e4;--line:#dedede;--ink:#171717;--mut:#737373;--dim:#aaa;--acc:#d92727;--brand:#d92727;--good:#0bbd51;--warn:#e99500;--bad:#ed3030;--mus:#d5d5d5;--mus2:#c5c5c5;--nav:rgba(244,244,244,.96);--shadow:rgba(0,0,0,.06);color-scheme:light}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);transition:background .25s}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f);-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top,0) max(20px,env(safe-area-inset-right,0)) 0 max(20px,env(safe-area-inset-left,0));transition:background .25s,color .25s}
-button,input,select,textarea{font-family:var(--f)}
-.wrap{max-width:540px;margin:0 auto;padding-block:18px 110px}
-.n{font-stretch:66%;font-weight:800;font-variant-numeric:tabular-nums;line-height:.95;letter-spacing:-.01em}
-p{margin:0}.mut{color:var(--mut)}.small{font-size:13px}h2{font-weight:650;font-size:17px;line-height:1.2;margin:0;letter-spacing:-.01em}
-.row{display:flex;gap:10px;align-items:center;justify-content:space-between}[hidden]{display:none!important}
-.top{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:8px}
-h1{margin:0;font-weight:800;font-stretch:72%;font-size:26px;line-height:1;text-transform:uppercase;letter-spacing:.005em}h1 span{color:var(--brand)}
-.top p{font-size:13px;color:var(--mut);margin-top:6px}.top-right{display:flex;align-items:center;gap:14px}
-.streak{display:flex;align-items:baseline;gap:5px;color:var(--mut);font-size:13px}.streak b{font-size:26px;color:var(--ink)}
-.theme-toggle{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--s1);border:1px solid var(--line);color:var(--ink);cursor:pointer}
-.theme-toggle svg{width:17px;height:17px;display:block}.theme-toggle .sun{display:none}:root[data-theme="light"] .theme-toggle .sun{display:block}:root[data-theme="light"] .theme-toggle .moon{display:none}
-.hero{padding:10px 0 4px}.hh{display:grid;grid-template-columns:42fr 58fr;align-items:center;gap:4px}.av svg,.ring svg{display:block;width:100%;height:auto;overflow:visible}.av{margin-left:-6px}.ring text{font-family:var(--f)}
-.cap{margin-top:14px;font-size:14px;color:var(--mut)}.cap b{color:var(--ink);font-weight:600}
-.sess{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px}.sess div{display:flex;flex-direction:column;gap:6px}.sess span{font-weight:650;font-size:15px}.sess b{font-size:58px}.sess small{color:var(--mut);font-size:13px}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px;padding-bottom:6px}.nums div{display:flex;flex-direction:column;gap:6px}.nums b{font-size:32px}.nums small{color:var(--mut);font-size:12.5px;line-height:1.35}
-/* activity calendar */
-.mod{margin-top:30px;background:var(--s1);border:1px solid var(--line);border-radius:13px;padding:15px 13px 13px;transition:background .25s,border-color .25s}
-.mh{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;color:inherit;padding:2px 2px 12px;text-align:left;cursor:pointer;touch-action:auto}
-.mh small{display:block;color:var(--mut);font-size:12px;margin-top:5px}
-.activity-toggle{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-size:11.5px;font-weight:700;line-height:1;white-space:nowrap}
-.activity-toggle svg{width:14px;height:14px;flex:none;transition:transform .2s ease}
-.mod.expanded .activity-toggle svg{transform:rotate(180deg)}
-.fold{display:block}.fold>div{overflow:visible;min-height:0}
-.activity-preview{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:1px 1px 3px}
-.preview-day{position:relative;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px 6px 7px;background:var(--s2);border:1px solid var(--line);border-radius:9px;color:var(--mut);overflow:hidden}
-.preview-top{display:flex;align-items:center;justify-content:space-between;gap:2px}
-.preview-day b{font-size:10px;font-weight:700}
-.preview-date{font-size:10px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-.preview-track{height:31px;display:flex;align-items:flex-end;justify-content:center;position:relative}
-.preview-bar{width:72%;min-height:3px;border-radius:4px 4px 2px 2px;background:var(--preview-col);opacity:.95;box-shadow:0 0 12px color-mix(in srgb,var(--preview-col) 22%,transparent)}
-.preview-empty{height:3px;width:72%;border-radius:4px;background:var(--line)}
-.preview-bottom{display:flex;align-items:center;justify-content:center;gap:4px;min-height:13px}
-.preview-kcal{font-size:9px;line-height:1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.preview-tick{width:13px;height:13px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#07140b;font-size:9px;font-weight:900;flex:none}
-.preview-day.today{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,var(--s2))}
-.preview-day.today .preview-date{color:var(--brand)}
-.preview-day.future{opacity:.42}
-.preview-day[data-q]:not(.today){background:color-mix(in srgb,var(--q) 14%,var(--s2));border-color:color-mix(in srgb,var(--q) 55%,var(--line))}
-.preview-day.today[data-q]{background:color-mix(in srgb,var(--q) 18%,var(--s2))}
-.cd[data-q]:not(.sel){background:color-mix(in srgb,var(--q) 14%,var(--s2))}
-.cd[data-q]:not(.sel):not(.td){border-color:color-mix(in srgb,var(--q) 55%,var(--line))}
-.sw{display:inline-block;width:10px;height:10px;border-radius:3px}
-.mod.expanded .activity-preview{display:none}
-.mod:not(.expanded) .legend,.mod:not(.expanded) #dayDetail{display:none}
-.mod.expanded .fold{padding-top:8px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 2px 0;font-size:11px;color:var(--mut)}
-.legend span{display:flex;align-items:center;gap:6px}.legend em{font-style:normal;font-weight:800;color:#fff;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:9px}
-.cal-grad{display:inline-block;width:28px;height:4px;border-radius:3px;background:linear-gradient(90deg,#ee3b24 0%,#ff9a1f 25%,#f5c518 50%,#20e66b 75%,#0a8f45 100%)}
-.cnav{display:flex;align-items:center;justify-content:space-between;padding:11px 2px 13px;border-top:1px solid var(--line);margin-top:2px}
-.cnav b{font-weight:700;font-size:15px}.cnav small{color:var(--mut);font-size:12px;margin-left:8px}
-.cnav button{width:34px;height:34px;border-radius:8px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font-size:19px;padding:0;cursor:pointer}.cnav button:disabled{opacity:.25}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dh{font-style:normal;font-size:10px;font-weight:700;color:var(--mut);text-align:center;padding:0 0 5px}
-.cd{position:relative;aspect-ratio:1/1.18;overflow:hidden;padding:5px 4px 4px;background:var(--s2);border:1px solid transparent;border-radius:6px;cursor:pointer;color:var(--mut);text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0}
-.cd .dn{font-size:16px;font-weight:700;line-height:1.1;z-index:1;color:var(--ink)}.cd.td .dn{color:var(--ink);font-weight:800}.cd.td{border-color:var(--brand)}
-.cd.sel{border-color:var(--brand);background:var(--s3);box-shadow:inset 0 0 0 1px var(--brand)}.cd.sel .dn{color:var(--ink)}
-.cd:disabled{opacity:.25;cursor:default}
-.cd i{position:absolute;left:0;right:0;bottom:0;height:3px!important;background:var(--c)!important;opacity:1}
-.cal-info{display:flex;flex-direction:column;gap:3px;margin-top:5px;min-width:0;z-index:1}
-.cal-kcal{font-size:11px;line-height:1.1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cal-weight{display:flex;align-items:center;gap:2px;font-size:9px;line-height:1.1;color:var(--mut);white-space:nowrap}
-.cal-change{font-size:9px;font-weight:800}.cal-change.down,.weight-change.down{color:var(--good)}.cal-change.up,.weight-change.up{color:var(--warn)}
-.cal-trained{position:absolute;right:4px;bottom:5px;z-index:1;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#07140b;font-size:9px;font-weight:900}
-.day-detail{margin-top:13px;padding:13px;background:var(--bg);border:1px solid var(--line);border-radius:9px;display:flex;flex-direction:column;gap:12px;animation:drop .25s ease}
-@keyframes drop{from{opacity:0;transform:translateY(-4px)}}
-.day-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.day-detail-head b{font-size:14px}
-.day-detail-head button{padding:6px 10px;border:1px solid var(--brand);color:var(--brand);background:transparent;font-size:12px;border-radius:6px}
-.day-detail-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.day-detail-stats>div{min-width:0;display:flex;flex-direction:column;gap:5px}
-.day-detail-stats span,.day-exercises>span{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-.day-detail-stats b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
-.weight-change{font-size:11px;font-weight:700}
-.day-target{font-size:11px;color:var(--mut);margin-top:-3px}
-.day-exercises{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
-.day-exercises p{font-size:12px}.day-exercises small{color:var(--mut)}
-.cal-help{padding:11px 2px 1px;color:var(--mut);font-size:11px;line-height:1.45}
-/* charts */
-.chart{margin-top:38px;display:flex;flex-direction:column;gap:14px}.chart svg{display:block;width:100%;overflow:visible}svg text{font-family:var(--f);font-size:10px;fill:var(--mut)}
-.k-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-5px}
-.k-chart-head small{font-size:11px;color:var(--mut)}
-.k-chart-key{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--mut);white-space:nowrap}
-.k-chart-scale{width:42px;height:6px;border-radius:99px;background:linear-gradient(90deg,#ee3b24 0%,#ff9a1f 25%,#f5c518 50%,#20e66b 75%,#0a8f45 100%);display:inline-block}
-.k-chart-key b{font-weight:700;color:var(--ink)}
-/* forms */
-.page{display:flex;flex-direction:column;gap:18px;padding-top:6px}.page h2{font-size:24px;font-weight:800;font-stretch:72%;text-transform:uppercase;letter-spacing:.01em}
-label{display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--mut);flex:1;min-width:0}
-input,select,textarea{font-size:16px;color:var(--ink);background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:14px;width:100%;min-width:0;outline:0;transition:border-color .2s,background .25s,color .25s}
-input:focus,select:focus,textarea:focus{border-color:var(--brand)}.big input{font-size:40px;font-weight:800;font-stretch:66%;padding:10px 14px;font-variant-numeric:tabular-nums}
-.fields{display:flex;gap:10px;flex-wrap:wrap}.fields label{flex-basis:130px}
-button{font-weight:600;font-size:14.5px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--ink);padding:12px 16px;cursor:pointer}
-button.primary{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:800;font-stretch:75%;font-size:17px;text-transform:uppercase;letter-spacing:.03em;padding:16px}
-:focus-visible{outline:2px solid var(--brand);outline-offset:2px}.q,.chips{display:flex;gap:8px;flex-wrap:wrap}.q button{padding:8px 13px;font-size:13px}.chip{padding:12px 18px}.chip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
-.tk{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 0}
-.tk .bx{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--dim);display:grid;place-items:center;font-size:13px;color:#fff;transition:background .2s,border-color .2s}
-.tk[aria-pressed=true] .bx{background:var(--good);border-color:var(--good)}.tk small{color:var(--mut);font-weight:400}.lx-h{font-size:13px;color:var(--mut)}
-.sep{height:1px;background:var(--line);margin:14px 0}
-/* navigation */
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--nav);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:0 max(20px,env(safe-area-inset-left,0)) env(safe-area-inset-bottom,0);z-index:5;transition:background .25s,border-color .25s}
-nav a{position:relative;flex:1;max-width:150px;text-align:center;padding:17px 4px 15px;color:var(--mut);text-decoration:none;font-weight:700;font-stretch:75%;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
-nav a[aria-current]{color:var(--ink)}nav a[aria-current]::before{content:"";position:absolute;top:7px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--brand)}
-@media(max-width:380px){.top-right{gap:8px}.streak{font-size:11px}.streak b{font-size:23px}.cal{gap:3px}.cd{padding:4px 3px}.cal-kcal{font-size:10px}.cal-weight{font-size:8px}.cd .dn{font-size:14px}.day-detail-stats{gap:5px}.day-detail-stats b{font-size:12px}.activity-preview{gap:4px}.preview-day{padding:7px 3px}.preview-day b,.preview-date{font-size:9px}.preview-kcal{font-size:8px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<div id="v-progress">
-<header class="top"><div><h1>Plate <span>by</span> plate</h1><p id="todayT"></p></div><div class="top-right"><div class="streak"><b class="n" id="sStreak">0</b>day streak</div><button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch colour theme" title="Switch colour theme"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 13.1A8.5 8.5 0 0 1 10.9 3.2 8.5 8.5 0 1 0 20.8 13.1Z"/></svg></button></div></header>
-<section class="hero"><div class="hh"><div class="av" id="fig"></div><div class="ring" id="ring"></div></div><p class="cap" id="cap"></p><div class="sess" id="tiles"></div><div class="nums"><div><b class="n" id="sAvg">-</b><small>kcal a day,<br>7 day average</small></div><div><b class="n" id="sMonth">0</b><small>sessions<br>this month</small></div><div><b class="n" id="sHit">0</b><small>days on target,<br>last 14</small></div></div></section>
-<section class="mod" id="mod">
-<button class="mh" id="mh" aria-expanded="false" aria-controls="calBox"><span><h2>Activity</h2><small id="mSum">Your recent activity</small></span><span class="activity-toggle" id="activityToggle"><span id="toggleLabel">View calendar</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span></button>
-<div class="activity-preview" id="activityPreview" aria-label="Last seven days of activity"></div>
-<div class="fold f-cal" id="calBox" hidden><div><div class="cnav"><button id="cPrev" aria-label="Previous month">‹</button><span><b id="calT"></b><small id="calN"></small></span><button id="cNext" aria-label="Next month">›</button></div><div id="cal" class="cal"></div><p class="cal-help">Calories are rounded to the nearest 100 (3.1k = about 3,100). Colour shows how the day went: target and a workout is green, one of the two is amber, neither is red. A tick marks a completed workout. Weight appears only on days you recorded it, with the arrow comparing it to your previous weigh-in.</p></div></div>
-<div class="legend" id="legend"></div><div id="dayDetail"></div>
-</section>
-<section class="chart"><h2>Calories</h2><div id="kChart"></div><p class="mut small" id="kNote"></p></section>
-</div>
-<div id="v-log" hidden><section class="page"><h2>Log a day</h2><form id="logForm" class="page" style="padding:0"><label>Date<input type="date" id="fDate" required></label><div class="fields" id="fWBox"></div><label class="big">Calories eaten<input id="fKcal" type="number" inputmode="numeric" min="0" max="15000" placeholder="0"></label><div class="q"><button type="button" data-a="100">+100</button><button type="button" data-a="250">+250</button><button type="button" data-a="500">+500</button><button type="button" data-a="c">Clear</button></div><label>Workout</label><div class="chips" id="lw" style="margin-top:-10px"></div><div id="lx" hidden><p class="lx-h">Tick what you did (optional)</p><div id="lxs"></div></div><button class="primary">Save day</button><p id="logSt" class="small" role="status"></p></form></section></div>
-<div id="v-setup" hidden><section class="page"><h2>Your numbers</h2><form id="setupForm" class="page" style="padding:0;gap:14px"><div class="fields"><label>Body weight in<select id="pUnit"><option value="kg">Kilograms</option><option value="st">Stone and pounds</option><option value="lb">Pounds</option></select></label><label>Height in<select id="pHU"><option value="cm">Centimetres</option><option value="ft">Feet and inches</option></select></label></div><div class="fields" id="pHBox"></div><div class="fields" id="pSBox"></div><div class="fields" id="pGBox"></div><div class="fields"><label>Age<input id="pAge" type="number" inputmode="numeric" min="10" max="100"></label><label>Sex (for the estimate)<select id="pSex"><option value="">Choose</option><option value="m">Male</option><option value="f">Female</option></select></label></div><label>Activity<select id="pAct"><option value="1.375">Light: 1 to 3 sessions a week</option><option value="1.55">Moderate: 3 to 5 sessions a week</option><option value="1.725">High: 6 or 7 sessions, or a physical job</option></select></label><button type="button" id="suggest">Suggest a calorie target</button><p class="small mut" id="sugNote"></p><label>Daily calorie target<input id="pKcal" type="number" inputmode="numeric" min="1000" max="8000"></label><label>Workouts, one per line as Name: exercise | exercise<textarea id="pPlan" rows="9"></textarea></label><button class="primary">Save</button><p id="setSt" class="small" role="status"></p></form><div class="sep"></div><h2 style="font-size:18px">Backup</h2><p class="mut small">Your data lives only on this device. Save a backup now and then.</p><button type="button" id="backup">Save backup file</button><label>Restore from a backup<input type="file" id="restore" accept=".json,application/json"></label><p id="bkSt" class="small" role="status"></p></section></div>
-</div>
-<nav><a href="#progress">Home</a><a href="#log">Log</a><a href="#setup">Setup</a></nav>
-<script>
-(()=>{
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
-const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
-const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
-const today=()=>iso(new Date());
-const nice=s=>parse(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-const longDay=d=>parse(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-const LB=2.20462262,num=v=>v===''||v==null||!isFinite(+v)?null:+v,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const themeKey='pbp-theme';
-function applyTheme(t){const theme=t==='light'?'light':'dark';document.documentElement.dataset.theme=theme;$('themeToggle').setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');$('themeToggle').title=theme==='dark'?'Switch to light theme':'Switch to dark theme';const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='light'?'#f4f4f4':'#080808';try{localStorage.setItem(themeKey,theme)}catch{}}
-let savedTheme='dark';try{savedTheme=localStorage.getItem(themeKey)||'dark'}catch{}applyTheme(savedTheme);
-$('themeToggle').addEventListener('click',()=>{applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');draw();renderHome()});
-const WK=[{n:'Push',e:['Bench press 3x10','Overhead press 3x10','Incline press 3x12','Triceps pushdown 3x12','Lateral raises 3x12']},{n:'Pull',e:['Row 3x10','Lat pulldown 3x10','Face pull 3x15','Bicep curl 3x12','Hammer curl 3x12']},{n:'Legs',e:['Squat 3x8','Romanian deadlift 3x10','Lunges 3x12','Calf raises 3x15']}];
-let P={},D={},cm=0,sel=null,open=true,logDirty=false,setDirty=false,setU=null,lwSel='',lDone=[];
-const U=()=>P.unit||'kg',wk=()=>P.wk&&P.wk.length?P.wk:WK,lbk=()=>U()==='kg'?1:LB;
-function fmt(kg){if(kg==null)return'-';if(U()==='kg')return kg.toFixed(1)+' kg';const lb=kg*LB;if(U()==='lb')return lb.toFixed(1)+' lb';const t=Math.round(lb);return`${Math.floor(t/14)} st ${t%14} lb`}
-const fmtD=kg=>U()==='kg'?Math.abs(kg).toFixed(1)+' kg':Math.abs(kg*LB).toFixed(1)+' lb';
-function wIn(box,id,label){$(box).innerHTML=U()==='st'?`<label>${label} (st)<input id="${id}A" type="number" inputmode="numeric" min="3" max="50"></label><label>and pounds<input id="${id}B" type="number" inputmode="decimal" step="0.1" min="0" max="13.9"></label>`:`<label>${label} (${U()})<input id="${id}A" type="number" inputmode="decimal" step="0.1" min="20" max="700"></label>`}
-function rdW(id){const a=num($(id+'A').value);if(U()==='st'){const b=num($(id+'B').value);return a==null?null:(a*14+(b||0))/LB}return a==null?null:(U()==='lb'?a/LB:a)}
-function wrW(id,kg){if(U()==='st'){if(kg==null){$(id+'A').value=$(id+'B').value='';return}const t=Math.round(kg*LB*10)/10;$(id+'A').value=Math.floor(t/14);$(id+'B').value=+(t%14).toFixed(1)}else $(id+'A').value=kg==null?'':+(U()==='lb'?kg*LB:kg).toFixed(1)}
-const sorted=()=>Object.keys(D).sort(),weighIns=()=>sorted().filter(d=>D[d].weight!=null).map(d=>({d,w:D[d].weight}));
-const avgAt=(l,d)=>{const x=l.filter(p=>p.d<=d&&diff(p.d,d)<7);return x.length?x.reduce((s,p)=>s+p.w,0)/x.length:null};
-const logged=d=>{const x=D[d];return!!x&&(x.kcal!=null||x.weight!=null||x.trained)};
-const split=e=>{const m=e.match(/^(.*?)\s+(\d+x\d+.*)$/);return m?[m[1],m[2]]:[e,''];};
+import { createFileRoute } from '@tanstack/react-router';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  ArrowRight, ArrowUpRight, Briefcase, ChevronDown, ExternalLink, Instagram, Laptop,
+  Linkedin, Mail, MapPin, Music, Phone, Star,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { WorkViewer } from '@/components/work-gallery';
+import bankMediaHero from '@/assets/bank-media-hero.webp';
+import oceanCardFront from '@/assets/ocean-card-front.webp';
+import oceanCardBack from '@/assets/ocean-card-back.webp';
+import {
+  type Work,
+  categories,
+  extraWork,
+  featured,
+  filterWork,
+  labelStats,
+  launchWork,
+  piece,
+} from '@/lib/portfolio';
+import { cn } from '@/lib/utils';
 
-/* Calorie colour scale, tied to your target:
-   target-1000 red, target-500 yellow, target green, target+500 and up deep dark green.
-   With a 3000 target that is 2000 red, 2500 yellow, 3000 green, 3500+ dark green. */
-const col=k=>{
- const T=num(P.kcalTarget)||3000;
- if(!k)return 'var(--dim)';
- const light=document.documentElement.dataset.theme==='light';
- const S=light
-  ?[[T-1000,4,85,48],[T-500,45,92,46],[T,140,85,38],[T+500,150,90,24]]
-  :[[T-1000,4,90,54],[T-500,48,95,55],[T,140,80,52],[T+500,150,85,30]];
- if(k<=S[0][0])return `hsl(${S[0][1]} ${S[0][2]}% ${S[0][3]}%)`;
- for(let i=1;i<S.length;i++){if(k<=S[i][0]){const a=S[i-1],b=S[i],r=(k-a[0])/(b[0]-a[0]),m=j=>Math.round(a[j]+(b[j]-a[j])*r);return `hsl(${m(1)} ${m(2)}% ${m(3)}%)`}}
- const e=S[S.length-1];return `hsl(${e[1]} ${e[2]}% ${e[3]}%)`;
+export const Route = createFileRoute('/')({
+  head: () => ({ meta: [
+    { title: 'Ruan Ellis | Digital Designer & Web Builder' },
+    { name: 'description', content: 'Ruan Ellis is an Exeter based digital designer and web builder creating client websites, brand identities, lead funnels and promo content. Open to remote and contract roles.' },
+    { property: 'og:title', content: 'Ruan Ellis | Digital Designer & Web Builder' },
+    { property: 'og:description', content: 'Selected client websites, brand identities and independent creative work. Open to remote and contract roles.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ] }),
+  component: Index,
+});
+
+type OpenWork = (item: Work, items?: Work[]) => void;
+type ClientProject = (typeof clientProjects)[number];
+
+const avatarRuan = '/ruan-about-photo.webp';
+const avatarTom = '/__l5e/assets-v1/68ada3dd-a0e8-40c7-9ed5-0de4f5db1d84/avatar-tom.webp';
+const avatarSimon = '/__l5e/assets-v1/da9758c7-215a-47fe-b3de-fb35c392c683/avatar-simon.webp';
+const avatarJon = '/__l5e/assets-v1/5c97d9f8-706d-4d1b-833e-a7cb8e41bec4/avatar-jon.webp';
+
+const plannerWork: Work = {
+  id: 'website-planner',
+  title: 'Website Package & Price Calculator',
+  category: 'Web & Funnels',
+  src: '/websitecalculator.webp',
+  preview: '/websitecalculator.webp',
+  kind: 'image',
 };
-/* 3140 -> 3.1k */
-const kf=k=>k>=1000?(k/1000).toFixed(1)+'k':String(k);
-/* Day quality: target + workout = good, one of them = amber, neither = bad.
-   Today stays neutral until it is a full good day. Empty days stay neutral. */
-const dayQ=d=>{const x=D[d]||{},T=num(P.kcalTarget),t=today();if(d>t||(!x.kcal&&!x.trained))return null;const hit=!!(T&&x.kcal&&x.kcal>=T*.95),s=(hit?1:0)+(x.trained?1:0);if(d===t&&s<2)return null;return['var(--bad)','var(--warn)','var(--good)'][s]};
 
-const fillH=k=>{const T=P.kcalTarget;return k?clamp(k/(T?T*1.15:3500))*100:0};
-/* body model */
-function taper(x1,y1,w1,x2,y2,w2,b){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,f=v=>v.toFixed(1);const A=[x1+nx*w1,y1+ny*w1],B=[x2+nx*w2,y2+ny*w2],C=[x2-nx*w2,y2-ny*w2],Dd=[x1-nx*w1,y1-ny*w1];const m1=[(A[0]+B[0])/2+nx*b,(A[1]+B[1])/2+ny*b],m2=[(C[0]+Dd[0])/2-nx*b,(C[1]+Dd[1])/2-ny*b];return`M${f(A[0])},${f(A[1])} Q${f(m1[0])},${f(m1[1])} ${f(B[0])},${f(B[1])} A${f(w2)},${f(w2)} 0 0 0 ${f(C[0])},${f(C[1])} Q${f(m2[0])},${f(m2[1])} ${f(Dd[0])},${f(Dd[1])} A${f(w1)},${f(w1)} 0 0 0 ${f(A[0])},${f(A[1])}Z`}
-function body(g,m,c){const S=41+g*7+m*3,W=24+g*4,H=28+g*4,A=9.5+g*2.5+m*3,T=15+g*4,X=x=>(100+x).toFixed(1),p=(x,y)=>`${X(x)},${y}`;const sh=(d,lv)=>`<path d="${d}" fill="url(#mg)"/>`+(lv>.02?`<path d="${d}" fill="url(#ag)" opacity="${(.15+lv*.6).toFixed(2)}"/>`:'');const push=c.push,pull=c.pull,arm=Math.max(push,pull);let R='';R+=sh(`M${p(7,46)} Q${p(16,58)} ${p(S-12,63)} L${p(S-17,67)} L${p(6,62)}Z`,pull*.8);R+=sh(`M${p(S-15,63)} Q${p(S+4,59)} ${p(S+5,84)} Q${p(S+4,98)} ${p(S-1,104)} Q${p(S-10,88)} ${p(S-17,70)}Z`,Math.max(push,pull*.6));R+=sh(`M${p(1.5,69)} L${p(S-18,67)} Q${p(S-9,81)} ${p(S-10,98)} Q${p(S-21,110)} ${p(1.5,106)}Z`,push);R+=sh(`M${p(19.5,110)} Q${p(S-19,109)} ${p(S-10,101)} Q${p(S-12,132)} ${p(W+1,162)} L${p(19.5,167)}Z`,pull*.9);for(let r=0;r<3;r++)R+=sh(`M${p(1.5,110+r*19)} h14.5 a3.5 3.5 0 0 1 3.5 3.5 v10 a3.5 3.5 0 0 1 -3.5 3.5 h-14.5Z`,0);R+=sh(`M${p(1.5,168)} L${p(18.5,168)} Q${p(18,186)} ${p(5,201)} L${p(1.5,201)}Z`,0);R+=sh(`M${p(19.5,170)} L${p(W+1,165)} Q${p(H+3,184)} ${p(H+2,206)} L${p(10,210)} Q${p(19,192)} ${p(19.5,170)}Z`,0);R+=sh(taper(100+S,98,A,100+S+6,146,A*.74,2.5+m*3),arm);R+=sh(taper(100+S+6.5,151,A*.82,100+S+10,198,A*.5,2),pull*.5);R+=`<path d="M${p(S+6,203)} q5,-2 8,2 q1,9 -4,12 q-5,-2 -4,-14Z" fill="url(#mg)"/>`;R+=sh(taper(114,214,T,117,283,T*.55,3+g*2),0);R+=sh(taper(117.5,289,T*.58,116,333,4.6,3),0);R+=`<path d="M${p(10,338)} q9,-2 15,4 q-7,3 -15,1Z" fill="url(#mg)"/>`;const muscle='#484848',muscleEnd='#242424',accent='#ed3434',accentEnd='#a91e1e',bg=document.documentElement.dataset.theme==='light'?'#d5d5d5':'#171717';return`<svg viewBox="0 0 200 352" role="img" aria-label="Body model that fills out as you gain and lights up what you train"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${muscle}"/><stop offset="1" stop-color="${muscleEnd}"/></linearGradient><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${accent}"/><stop offset="1" stop-color="${accentEnd}"/></linearGradient><radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ed3434" stop-opacity="${(.04+m*.08).toFixed(2)}"/><stop offset="1" stop-color="#ed3434" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="120" r="105" fill="url(#gl)"/><ellipse cx="100" cy="345" rx="52" ry="3.5" fill="${bg}"/><g stroke="var(--bg)" stroke-width="2.4" stroke-linejoin="round"><ellipse cx="100" cy="26" rx="14" ry="17" fill="url(#mg)"/><path d="M92,40 L108,40 L110,60 L90,60Z" fill="url(#mg)"/><g>${R}</g><g transform="matrix(-1 0 0 1 200 0)">${R}</g></g></svg>`}
-/* progress ring */
-let RI={n:0};
-function ring(wp){const cx=100,cy=100,r=80,pt=(rr,a)=>{const t=a*Math.PI/180;return`${(cx+rr*Math.cos(t)).toFixed(2)},${(cy+rr*Math.sin(t)).toFixed(2)}`};const arc=(a0,a1,rr)=>`M${pt(rr,a0)} A${rr} ${rr} 0 ${a1-a0>180?1:0} 1 ${pt(rr,a1)}`;let s=`<svg viewBox="0 0 200 200" role="img" aria-label="Progress to goal weight">`;for(let i=0;i<60;i++){const a=i*6-90,big=i%5===0;s+=`<line x1="${pt(95,a).split(',')[0]}" y1="${pt(95,a).split(',')[1]}" x2="${pt(big?100:98,a).split(',')[0]}" y2="${pt(big?100:98,a).split(',')[1]}" stroke="${big?'var(--dim)':'var(--line)'}" stroke-width="${big?1.4:1}"/>`}const N=RI.n||1,gap=N>1?(N>20?1.6:2.6):0,seg=360/N;for(let i=0;i<N;i++){const a0=-90+i*seg+gap/2,a1=-90+(i+1)*seg-gap/2,f=RI.n?clamp(wp*N-i):0;s+=`<path d="${N===1?`M${cx},${cy-r} a${r},${r} 0 1 1 -.01,0`:arc(a0,a1,r)}" fill="none" stroke="var(--line)" stroke-width="13"/>`;if(f>0)s+=`<path d="${arc(a0,a0+(a1-a0)*f,r)}" fill="none" stroke="var(--acc)" stroke-width="13"/>`}if(RI.n&&wp>0){const a=-90+wp*360;s+=`<circle cx="${pt(r,a).split(',')[0]}" cy="${pt(r,a).split(',')[1]}" r="3" fill="var(--bg)"/>`}s+=`<circle cx="${cx}" cy="${cy}" r="66" fill="none" stroke="var(--s2)"/>`;s+=`<text x="100" y="${RI.st?98:103}" text-anchor="middle" style="font-size:${RI.st?27:46}px;font-weight:800;font-stretch:66%;fill:var(--ink);letter-spacing:-.5px">${esc(RI.big||'-')}<tspan style="font-size:15px;font-weight:600;font-stretch:80%;fill:var(--mut)" dx="3">${esc(RI.unit||'')}</tspan></text>`;s+=`<text x="100" y="${RI.st?120:124}" text-anchor="middle" style="font-size:11.5px;font-weight:600;fill:${RI.up?'var(--good)':'var(--mut)'}">${esc(RI.sub||'')}</text>`;if(RI.goal)s+=`<text x="100" y="${RI.st?137:141}" text-anchor="middle" style="font-size:10.5px;fill:var(--mut)">goal ${esc(RI.goal)}</text>`;return s+'</svg>'}
-let cur={g:0,m:0,wp:0,c:{push:0,pull:0}},raf,lastT='';
-function draw(){$('fig').innerHTML=body(cur.g,cur.m,cur.c);$('ring').innerHTML=ring(cur.wp)}
-function tween(t){const key=JSON.stringify(t)+JSON.stringify(RI);if(key===lastT)return;lastT=key;cancelAnimationFrame(raf);const f=JSON.parse(JSON.stringify(cur)),t0=performance.now(),mix=(a,b,e)=>a+(b-a)*e;const step=n=>{const k=reduce?1:clamp((n-t0)/1100),e=1-(1-k)**3;cur={g:mix(f.g,t.g,e),m:mix(f.m,t.m,e),wp:mix(f.wp,t.wp,e),c:{push:mix(f.c.push,t.c.push,e),pull:mix(f.c.pull,t.c.pull,e)}};draw();if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
-function ticks(lo,hi,n){const raw=(hi-lo)/n,m=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*m).find(k=>k>=raw),o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(4));return o}
-function kcalChart(el,ds){
- const vals=ds.map(d=>D[d]?.kcal||0),target=num(P.kcalTarget)||0;
- if(!vals.some(Boolean)){el.innerHTML='<p class="mut">Log calories to see your last two weeks.</p>';$('kNote').textContent='';return}
- const have=vals.filter(Boolean),hit=have.filter(v=>target&&v>=target*.95).length,average=have.reduce((a,b)=>a+b,0)/have.length;
- const W=340,H=205,L=39,R=5,TT=12,B=27,n=ds.length;
- const maxVal=Math.max(...vals,target,1000),max=Math.ceil(maxVal/500)*500,bw=(W-L-R)/n,Y=v=>TT+(1-v/max)*(H-TT-B);
- let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Calories eaten over the last fourteen days. Bars shift from red to orange to yellow to green to dark green as intake rises past your daily target.">`;
- for(let v=0;v<=max;v+=500){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${v%1000===0?1:.65}" opacity="${v%1000===0?1:.65}"/><text x="${L-7}" y="${Y(v)+3.5}" text-anchor="end" style="font-size:9px">${v.toLocaleString('en-GB')}</text>`}
- vals.forEach((v,i)=>{if(!v)return;const barW=bw*.62,x=L+i*bw+(bw-barW)/2,y=Y(v),height=H-B-y;s+=`<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${barW.toFixed(2)}" height="${Math.max(2,height).toFixed(2)}" rx="3" fill="${col(v)}"><title>${nice(ds[i])}: ${v.toLocaleString('en-GB')} kcal${target?` / ${target.toLocaleString('en-GB')} target`:''}</title></rect>`});
- if(target)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(target)}" y2="${Y(target)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="4 4" opacity=".65"/>`;
- for(const i of[0,3,6,9,13]){const x=L+i*bw+bw/2;s+=`<text x="${x}" y="${H-6}" text-anchor="middle" style="font-size:9px">${parse(ds[i]).getDate()}</text>`}
- el.innerHTML=s+'</svg>';
- el.insertAdjacentHTML('beforeend',`<div class="k-chart-head"><small>${target?'Daily target: <b>'+target.toLocaleString('en-GB')+' kcal</b>':'No daily target set'}</small><span class="k-chart-key">Low <i class="k-chart-scale"></i> <b>Target+</b></span></div>`);
- $('kNote').textContent=`14-day average: ${Math.round(average).toLocaleString('en-GB')} kcal. ${target?`Target reached on ${hit} of ${have.length} logged days.`:'Set a calorie target in Setup to compare your intake.'}`;
+/* Order of the client cards */
+const projectOrder = ['OS Gym Maintenance', 'Bank Media UK', 'Ocean Massage Therapy', 'Alphington Sports Club'];
+
+const hoverFit: Record<string, { zoom?: number; origin?: string; position?: string; hoverPosition?: string; trimTop?: number; grow?: boolean; showOceanCards?: boolean }> = {
+  'Bank Media UK': { grow: true },
+  'Alphington Sports Club': { grow: true },
+  'Ocean Massage Therapy': { showOceanCards: true },
+};
+
+/* Tools & funnels: keeping existing zoom and trim */
+const calculatorTrimTop = 0;
+const calculatorZoom = { zoom: 1, x: 0.5 };
+const funnelImage = '/electricianfunnel.webp';
+const funnelMatch = 'electric';
+
+const launchSiteLink = '';
+const accentGradient = 'linear-gradient(90deg, #6d4cff 0%, #8b5cf6 45%, #5aa2ff 100%)';
+
+/* Data */
+const allWork: Work[] = [...extraWork, ...filterWork('All')];
+const foundFunnel: Work =
+  allWork.find(w => w.title.toLowerCase().includes(funnelMatch.toLowerCase()) && /funnel|quote/i.test(w.title))
+  ?? allWork.find(w => w.title.toLowerCase().includes(funnelMatch.toLowerCase()))
+  ?? extraWork[3]!;
+const funnelWork: Work = funnelImage ? { ...foundFunnel, preview: funnelImage, src: funnelImage } : foundFunnel;
+const launchSiteUrl = launchSiteLink || featured.find(p => p.title === 'Bank Media UK')?.link || '';
+
+const osGymProject = featured.find(p => p.title === 'OS Gym Maintenance');
+const osGymDesktop = osGymProject?.media[0]?.preview || '';
+const launchKbfCard = '/launch-kbf-card.webp';
+const launchKbfLogo = '/kbf-logo-new.webp';
+
+const clientProjects = featured
+  .map(p => {
+    if (p.title === 'Bank Media UK') {
+      const firstMedia = p.media[0];
+      return {
+        ...p,
+        media: firstMedia
+          ? [{ ...firstMedia, preview: bankMediaHero, src: bankMediaHero }, ...p.media.slice(1)]
+          : p.media,
+      };
+    }
+    return p;
+  })
+  .sort((a, b) => {
+    const rank = (t: string) => (projectOrder.indexOf(t) === -1 ? 99 : projectOrder.indexOf(t));
+    return rank(a.title) - rank(b.title);
+  });
+
+const orderedReviews = [
+  {
+    name: 'Tom Prout',
+    role: 'Founder, The Healing Hikers',
+    avatar: avatarTom,
+    source: piece(35)!,
+    quote: 'Required branding design & a logo for my community hiking group on social media & Ruan successfully helped me create exactly what I needed! He had great ideas & his extensive knowledge of design was super impressive. Would highly recommend for anyone looking to upscale their social media/business look!',
+  },
+  {
+    name: 'Simon Greenland',
+    role: 'Sales Director, BAYtek Office Solutions',
+    avatar: avatarSimon,
+    source: piece(22)!,
+    quote: 'I have worked with Ruan from Bank Media UK on several projects including flyers, banners, and various marketing materials, and have been consistently impressed. He is professional, quick to deliver, and full of great creative ideas. The results always look fantastic. Highly recommend... a good, fast, and professional service.',
+  },
+  {
+    name: 'Jon Wilkes',
+    role: 'Owner, Magic Carpets of Exeter',
+    avatar: avatarJon,
+    source: piece(27)!,
+    quote: 'I contacted Ruan from Bank Media UK to design a logo for my new venture and was so happy with his work! I then asked for help with social media management and keeping everything fresh on a weekly basis. He is very professional, helpful, and full of great ideas. Highly recommended!',
+  },
+];
+
+const grain = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>",
+)}")`;
+
+const smudgeGradient = 'linear-gradient(125deg, #4f2df0 0%, #7c4dff 30%, #a78bfa 55%, #7aa8ff 80%, #8be9f0 100%)';
+const smudgeShapes = {
+  classic: 'radial-gradient(ellipse 46% 44% at 50% 50%, #000 58%, transparent 100%), radial-gradient(ellipse 26% 24% at 30% 66%, #000 50%, transparent 100%)',
+  wide: 'radial-gradient(ellipse 48% 26% at 46% 58%, #000 52%, transparent 100%), radial-gradient(ellipse 22% 30% at 74% 40%, #000 45%, transparent 100%)',
+  bloom: 'radial-gradient(circle at 44% 56%, #000 0%, #000 22%, transparent 42%), radial-gradient(ellipse 16% 14% at 74% 26%, #000 40%, transparent 100%)',
+} as const;
+
+type SmudgeShape = keyof typeof smudgeShapes;
+
+function Smudge({ className, style, shape = 'classic' }: { className?: string; style?: CSSProperties; shape?: SmudgeShape }) {
+  const mask = smudgeShapes[shape];
+  return (
+    <div
+      aria-hidden
+      className={cn('pointer-events-none absolute', className)}
+      style={{
+        backgroundImage: `${grain}, ${smudgeGradient}`,
+        backgroundSize: '220px 220px, 100% 100%',
+        backgroundBlendMode: 'overlay, normal',
+        maskImage: mask,
+        WebkitMaskImage: mask,
+        ...style,
+      }}
+    />
+  );
 }
-/* calendar and daily detail */
-function detailHtml(d){const x=D[d]||{},T=P.kcalTarget,prev=weighIns().filter(p=>p.d<d).at(-1),delta=x.weight!=null&&prev?x.weight-prev.w:null;let h=`<div class="day-detail-head"><b>${longDay(d)}</b><button type="button" data-log="${d}">${logged(d)?'Edit day':'Log this day'}</button></div>`;if(!logged(d))return h+'<p class="mut small">Nothing logged for this day yet.</p>';h+=`<div class="day-detail-stats"><div><span>Training</span><b>${x.trained?esc(x.workout||'Completed'):'Rest day'}</b></div><div><span>Calories</span><b>${x.kcal!=null?x.kcal.toLocaleString('en-GB')+' kcal':'Not logged'}</b></div><div><span>Weight</span><b>${x.weight!=null?esc(fmt(x.weight)):'Not logged'}</b>${delta!=null&&Math.abs(delta)>=.05?`<small class="weight-change ${delta<0?'down':'up'}">${delta>0?'↑':'↓'} ${fmtD(delta)}</small>`:''}</div></div>`;if(x.kcal!=null&&T){const over=x.kcal-T;h+=`<p class="day-target">${Math.abs(over).toLocaleString('en-GB')} kcal ${over>=0?'over':'below'} target</p>`}if((x.done||[]).length)h+=`<div class="day-exercises"><span>Exercises completed</span>${x.done.map(e=>{const[a,b]=split(e);return`<p>${esc(a)}${b?` <small>${esc(b)}</small>`:''}</p>`}).join('')}</div>`;return h}
-function activityPreview(){
- const days=[...Array(7)].map((_,i)=>addDays(today(),i-6));
- const maxK=Math.max(num(P.kcalTarget)||0,...days.map(d=>D[d]?.kcal||0),1);
- $('activityPreview').innerHTML=days.map(d=>{
-  const x=D[d]||{},day=parse(d).toLocaleDateString('en-GB',{weekday:'short'}).slice(0,2),date=parse(d).getDate(),k=x.kcal,q=dayQ(d);
-  const height=k?Math.max(10,Math.round(k/maxK*31)):0;
-  const colour=k?(q||'var(--mut)'):'var(--line)';
-  return `<div class="preview-day${d===today()?' today':''}${d>today()?' future':''}"${q?` data-q style="--q:${q}"`:''} title="${longDay(d)}${k!=null?': '+k.toLocaleString('en-GB')+' kcal':''}${x.trained?' · Workout completed':''}">
-   <div class="preview-top"><b>${day}</b><span class="preview-date">${date}</span></div>
-   <div class="preview-track">${k?`<i class="preview-bar" style="height:${height}px;--preview-col:${colour}"></i>`:'<i class="preview-empty"></i>'}</div>
-   <div class="preview-bottom">${k!=null?`<span class="preview-kcal">${kf(k)}</span>`:'<span class="preview-kcal" style="color:var(--dim)">·</span>'}${x.trained?'<i class="preview-tick">✓</i>':''}</div>
-  </div>`;
- }).join('');
- const count=days.filter(d=>D[d]?.trained).length;
- $('mSum').textContent=`${count} workout${count===1?'':'s'} in the last 7 days`;
+
+type Crop = { x: number; y: number; w: number; h: number };
+
+function detectCrop(img: HTMLImageElement): Crop | null {
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  if (!nw || !nh) return null;
+  const scale = Math.min(1, 220 / Math.max(nw, nh));
+  const w = Math.max(8, Math.round(nw * scale));
+  const h = Math.max(8, Math.round(nh * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, w, h);
+
+  const k = Math.max(2, Math.round(Math.min(w, h) * 0.03));
+  const patch = (x0: number, y0: number) => {
+    let r = 0; let g = 0; let b = 0; let a = 0; let n = 0;
+    for (let y = y0; y < y0 + k; y++) {
+      for (let x = x0; x < x0 + k; x++) {
+        const i = (y * w + x) * 4;
+        r += data[i]!; g += data[i + 1]!; b += data[i + 2]!; a += data[i + 3]!; n++;
+      }
+    }
+    return [r / n, g / n, b / n, a / n];
+  };
+  const corners = [patch(0, 0), patch(w - k, 0), patch(0, h - k), patch(w - k, h - k)];
+  const bg = [0, 1, 2, 3].map(i => corners.reduce((s, c) => s + (c[i] ?? 0) / 4, 0));
+  const transparentBg = (bg[3] ?? 0) < 40;
+  const cornersAgree = corners.every(c =>
+    transparentBg
+      ? (c[3] ?? 0) < 40
+      : (c[3] ?? 0) > 200 && Math.abs((c[0] ?? 0) - (bg[0] ?? 0)) + Math.abs((c[1] ?? 0) - (bg[1] ?? 0)) + Math.abs((c[2] ?? 0) - (bg[2] ?? 0)) < 45,
+  );
+  if (!cornersAgree) return null;
+
+  const differs = (x: number, y: number) => {
+    const i = (y * w + x) * 4;
+    const a = data[i + 3]!;
+    if (transparentBg) return a > 40;
+    if (a < 40) return false;
+    return Math.abs(data[i]! - (bg[0] ?? 0)) + Math.abs(data[i + 1]! - (bg[1] ?? 0)) + Math.abs(data[i + 2]! - (bg[2] ?? 0)) > 70;
+  };
+  const rowHas = (y: number) => {
+    let c = 0;
+    for (let x = 0; x < w; x++) if (differs(x, y)) c++;
+    return c >= Math.max(2, w * 0.02);
+  };
+  const colHas = (x: number) => {
+    let c = 0;
+    for (let y = 0; y < h; y++) if (differs(x, y)) c++;
+    return c >= Math.max(2, h * 0.02);
+  };
+
+  let top = 0;
+  while (top < h && !rowHas(top)) top++;
+  let bottom = h - 1;
+  while (bottom > top && !rowHas(bottom)) bottom--;
+  let left = 0;
+  while (left < w && !colHas(left)) left++;
+  let right = w - 1;
+  while (right > left && !colHas(right)) right--;
+  if (top >= bottom || left >= right) return null;
+
+  const padX = w * 0.05;
+  const padY = h * 0.05;
+  const x0 = Math.max(0, left - padX);
+  const y0 = Math.max(0, top - padY);
+  const x1 = Math.min(w, right + 1 + padX);
+  const y1 = Math.min(h, bottom + 1 + padY);
+  const crop = { x: x0 / w, y: y0 / h, w: (x1 - x0) / w, h: (y1 - y0) / h };
+  if (crop.w < 0.4 || crop.h < 0.4) return null;
+  if (crop.w > 0.93 && crop.h > 0.93) return null;
+  return crop;
 }
-function calendar(){const t=parse(today()),m=new Date(t.getFullYear(),t.getMonth()+cm,1,12),first=(m.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();$('calT').textContent=m.toLocaleDateString('en-GB',{month:'long',year:'numeric'});$('cNext').disabled=cm>=0;const allW=weighIns();let sessions=0,h=['M','T','W','T','F','S','S'].map(c=>`<i class="dh">${c}</i>`).join('');for(let i=0;i<first;i++)h+='<i class="cal-empty"></i>';for(let k=1;k<=len;k++){const d=iso(new Date(m.getFullYear(),m.getMonth(),k,12)),x=D[d]||{};if(x.trained)sessions++;const prev=allW.filter(p=>p.d<d).at(-1),delta=x.weight!=null&&prev?x.weight-prev.w:null;const arrow=delta==null||Math.abs(delta)<.05?'':`<span class="cal-change ${delta<0?'down':'up'}">${delta>0?'↑':'↓'}</span>`;const calories=x.kcal!=null?`<span class="cal-kcal">${kf(x.kcal)}</span>`:'';const weight=x.weight!=null?`<span class="cal-weight">${esc(fmt(x.weight))}${arrow}</span>`:'';const workout=x.trained?'<span class="cal-trained">✓</span>':'';const q=dayQ(d);h+=`<button type="button" data-d="${d}" class="cd${d===today()?' td':''}${d===sel?' sel':''}" aria-label="${longDay(d)}"${q?` data-q style="--q:${q}"`:''}${d>today()?' disabled':''}><span class="dn">${k}</span><span class="cal-info">${calories}${weight}</span>${workout}<i style="--c:${q||'transparent'}"></i></button>`} $('calN').textContent=`${sessions} workout${sessions===1?'':'s'}`;$('cal').innerHTML=h;activityPreview();$('dayDetail').className=sel?'day-detail':'';$('dayDetail').innerHTML=sel?detailHtml(sel):'<p class="cal-help">Select a day to see its training, calories and weight records.</p>';$('legend').innerHTML='<span><i class="sw" style="background:var(--good)"></i> Target + workout</span><span><i class="sw" style="background:var(--warn)"></i> One of the two</span><span><i class="sw" style="background:var(--bad)"></i> Neither</span><span><em style="background:var(--good);color:#07140b">✓</em> Workout</span>'}
-function strip(){}
-function setOpen(v){open=true;$('mod').classList.add('open');$('mh').setAttribute('aria-expanded','true')}
-function renderHome(){const list=weighIns(),last=list.at(-1),start=P.startKg??list[0]?.w,goal=P.goalKg,trend=last?avgAt(list,last.d):null,g0=last&&start!=null?last.w-start:null,has=goal!=null&&start!=null&&goal>start,tot=has?goal-start:1,wp=has?clamp(((trend??start)-start)/tot):0,n=has?clamp(Math.round(tot*2),6,30):0,wv=last?last.w:start??null;RI={n,st:U()==='st',big:wv==null?'-':U()==='st'?fmt(wv):(wv*lbk()).toFixed(1),unit:U()==='st'?'':U(),sub:g0==null?'':Math.abs(g0)<.05?'at your start':(g0>0?'+':'−')+fmtD(g0),up:g0>0,goal:has?fmt(goal):''};$('todayT').textContent=longDay(today());$('cap').innerHTML=has?`<b>${Math.round(wp*100)}%</b> of the way to ${esc(fmt(goal))}. Each plate is ${(tot/n*lbk()).toFixed(1)} ${U()==='kg'?'kg':'lb'}.`:'Set a start and goal weight in Setup to load the ring.';const sess=sorted().filter(d=>D[d].trained&&diff(d,today())<28),cnt=re=>clamp(sess.filter(d=>re.test(D[d].workout||'')).length/5);$('tiles').innerHTML=wk().filter(w=>!/abs|core/i.test(w.n)).slice(0,2).map(w=>`<div><span>${esc(w.n)}</span><b class="n">${sess.filter(d=>D[d].workout===w.n).length}</b><small>sessions, last 28 days</small></div>`).join('');const k7=[...Array(7)].map((_,i)=>D[addDays(today(),-i)]?.kcal).filter(v=>v!=null),avg=k7.length?k7.reduce((a,b)=>a+b)/k7.length:null,fuel=P.kcalTarget&&avg?clamp(avg/P.kcalTarget):0;tween({g:clamp(wp*.85+fuel*.15),m:clamp(sess.length/12),wp,c:{push:cnt(/push|chest|shoulder/i),pull:cnt(/pull|back/i)}});let streak=0,d=logged(today())?today():addDays(today(),-1);while(logged(d)){streak++;d=addDays(d,-1)}$('sStreak').textContent=streak;$('sAvg').textContent=avg?Math.round(avg).toLocaleString('en-GB'):'-';$('sAvg').style.color=avg?col(avg):'';$('sMonth').textContent=sorted().filter(d=>D[d].trained&&d.slice(0,7)===today().slice(0,7)).length;const target=P.kcalTarget||0,hit=[...Array(14)].map((_,i)=>D[addDays(today(),-i)]?.kcal).filter(v=>v!=null&&target&&v>=target*.95).length;$('sHit').textContent=hit;calendar();kcalChart($('kChart'),[...Array(14)].map((_,i)=>addDays(today(),i-13)))}
-/* log */
-function renderLw(){const W=wk();$('lw').innerHTML=W.map(w=>`<button type="button" class="chip" data-w="${esc(w.n)}" aria-pressed="${w.n===lwSel}">${esc(w.n)}</button>`).join('')+`<button type="button" class="chip" data-w="" aria-pressed="${!lwSel}">Rest</button>`;const w=W.find(z=>z.n===lwSel);$('lx').hidden=!w;$('lxs').innerHTML=w?w.e.map((e,i)=>{const[n,det]=split(e),on=lDone.includes(e);return`<button type="button" class="tk" data-i="${i}" aria-pressed="${on}"><span class="bx">${on?'✓':''}</span><span><b style="font-weight:600">${esc(n)}</b>${det?`<br><small>${esc(det)}</small>`:''}</span></button>`}).join(''):''}
-function fillLog(){const x=D[$('fDate').value]||{};wrW('fW',x.weight??null);$('fKcal').value=x.kcal??'';lwSel=x.workout||'';lDone=[...(x.done||[])];renderLw()}
-function renderLog(){if($('fWBox').dataset.u!==U()){wIn('fWBox','fW','Weight');$('fWBox').dataset.u=U();logDirty=false}if(!logDirty)fillLog()}
-/* setup */
-const hIn=()=>{$('pHBox').innerHTML=$('pHU').value==='ft'?'<label>Height (ft)<input id="hFt" type="number" inputmode="numeric" min="3" max="8"></label><label>and inches<input id="hIn" type="number" inputmode="numeric" min="0" max="11"></label>':'<label>Height (cm)<input id="hCm" type="number" inputmode="numeric" min="100" max="250"></label>'};
-const wrH=c=>{if($('pHU').value==='ft'){const t=c?Math.round(c/2.54):null;$('hFt').value=t?Math.floor(t/12):'';$('hIn').value=t?t%12:''}else $('hCm').value=c?Math.round(c):''};
-const rdH=()=>{if($('pHU').value==='ft'){const f=num($('hFt').value);return f==null?null:(f*12+(num($('hIn').value)||0))*2.54}return num($('hCm').value)};
-function renderSetup(){if(setDirty)return;setU=U();$('pUnit').value=U();$('pHU').value=P.hUnit||'cm';hIn();wrH(P.heightCm);wIn('pSBox','pS','Start weight');wIn('pGBox','pG','Goal weight');wrW('pS',P.startKg??null);wrW('pG',P.goalKg??null);$('pAge').value=P.age??'';$('pSex').value=P.sex||'';$('pAct').value=P.activity||'1.55';$('pKcal').value=P.kcalTarget??'';$('pPlan').value=wk().map(w=>w.n+': '+w.e.join(' | ')).join('\n')}
-function render(){renderHome();renderLog();renderSetup()}
-const local=()=>{try{return JSON.parse(localStorage.getItem('pbp')||'null')}catch{return null}},keep=()=>{try{localStorage.setItem('pbp',JSON.stringify({profile:P,days:D}));return true}catch{return false}};
-let queue=Promise.resolve();const serial=j=>{const p=queue.then(j);queue=p.catch(()=>{});return p};
-const saveDay=(d,ch)=>serial(async()=>{const n=JSON.parse(JSON.stringify(D[d]||{}));ch(n);for(const k of Object.keys(n))if(n[k]==null)delete n[k];D[d]=n;if(!keep())throw new Error('This browser is blocking storage, so it will be lost when you close the page.');render()});
-const saveProfile=ch=>serial(async()=>{const n={...P,...ch};for(const k of Object.keys(n))if(n[k]==null)delete n[k];P=n;if(!keep())throw new Error('This browser is blocking storage.');render()});
-async function say(id,job,ok){$(id).textContent='Saving…';try{await job();$(id).textContent=ok}catch(e){$(id).textContent='Not saved. '+e.message}}
-$('logForm').addEventListener('input',e=>{if(e.target.id==='fDate'){logDirty=false;fillLog()}else logDirty=true;$('logSt').textContent=''});
-$('logForm').onsubmit=e=>{e.preventDefault();const d=$('fDate').value,w=rdW('fW'),k=num($('fKcal').value);say('logSt',async()=>{await saveDay(d,x=>{x.weight=w;x.kcal=k;x.workout=lwSel||null;x.trained=lwSel?true:null;x.done=lwSel&&lDone.length?lDone:null});logDirty=false;sel=d;cm=0;render()},`Saved ${nice(d)}.`)};
-$('logForm').addEventListener('click',e=>{const q=e.target.closest('.q button');if(q){const i=$('fKcal');i.value=q.dataset.a==='c'?'':(num(i.value)||0)+ +q.dataset.a;logDirty=true;return}const c=e.target.closest('[data-w]');if(c){lwSel=c.dataset.w;const l=(wk().find(z=>z.n===lwSel)||{e:[]}).e;lDone=lDone.filter(z=>l.includes(z));logDirty=true;renderLw();return}const t=e.target.closest('[data-i]');if(t){const ex=wk().find(z=>z.n===lwSel).e[+t.dataset.i];lDone=lDone.includes(ex)?lDone.filter(z=>z!==ex):[...lDone,ex];logDirty=true;renderLw()}});
-$('mh').onclick=()=>{const expanded=$('mod').classList.toggle('expanded');$('calBox').hidden=!expanded;$('mh').setAttribute('aria-expanded',String(expanded));$('toggleLabel').textContent=expanded?'Hide calendar':'View calendar';};
-$('cal').onclick=e=>{const l=e.target.closest('[data-log]');if(l){$('fDate').value=l.dataset.log;logDirty=false;fillLog();location.hash='log';return}const b=e.target.closest('[data-d]');if(!b)return;sel=sel===b.dataset.d?null:b.dataset.d;calendar()};
-$('dayDetail').onclick=e=>{const b=e.target.closest('[data-log]');if(!b)return;$('fDate').value=b.dataset.log;logDirty=false;fillLog();location.hash='log'};
-$('cPrev').onclick=()=>{cm--;calendar()};$('cNext').onclick=()=>{cm=Math.min(0,cm+1);calendar()};
-$('setupForm').oninput=e=>{setDirty=true;$('setSt').textContent='';if(e.target.id==='pHU'){const c=num($('hCm')?.value)??(num($('hFt')?.value)!=null?(+$('hFt').value*12+(+$('hIn').value||0))*2.54:null);hIn();wrH(c)}if(e.target.id==='pUnit'){const nu=$('pUnit').value,ku=P.unit;P.unit=setU;const s=rdW('pS'),g=rdW('pG');P.unit=nu;wIn('pSBox','pS','Start weight');wIn('pGBox','pG','Goal weight');wrW('pS',s);wrW('pG',g);P.unit=ku;setU=nu}};
-const inU=fn=>{const u=P.unit;P.unit=setU;try{return fn()}finally{P.unit=u}};
-$('suggest').onclick=()=>{const kg=weighIns().pop()?.w??inU(()=>rdW('pS')),h=rdH(),age=num($('pAge').value),sex=$('pSex').value,n=$('sugNote');if(!kg||!h||!age||!sex){n.textContent='Fill in height, start weight, age and sex first.';return}if(age<18){n.textContent='Under 18, your needs are still changing, so get targets from a GP or dietitian and enter them here.';return}const burn=(10*kg+6.25*h-5*age+(sex==='m'?5:-161))*+$('pAct').value;$('pKcal').value=Math.round((burn+300)/50)*50;setDirty=true;n.textContent=`Estimated burn is about ${Math.round(burn/50)*50} kcal a day, plus 300 to gain. A starting point: if your weight is flat after two weeks, add 150 to 200. Press Save to keep it.`};
-$('setupForm').onsubmit=e=>{e.preventDefault();const wkp=$('pPlan').value.split('\n').map(l=>{const[n,...r]=l.split(':');return{n:(n||'').trim(),e:r.join(':').split('|').map(s=>s.trim()).filter(Boolean)}}).filter(w=>w.n&&w.e.length);const ch=inU(()=>({unit:setU,hUnit:$('pHU').value,heightCm:rdH(),startKg:rdW('pS'),goalKg:rdW('pG'),age:num($('pAge').value),sex:$('pSex').value,activity:$('pAct').value,kcalTarget:num($('pKcal').value),wk:wkp}));if(ch.startKg&&ch.goalKg&&ch.goalKg<=ch.startKg){$('setSt').textContent='Goal weight needs to be higher than start weight.';return}say('setSt',async()=>{await saveProfile(ch);setDirty=false;render()},'Saved.')};
-$('backup').onclick=async()=>{const name=`plate-by-plate-${today()}.json`,f=new File([JSON.stringify({profile:P,days:D})],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});$('bkSt').textContent='Backup shared.';return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('bkSt').textContent='Backup downloaded.'};
-$('restore').onchange=async()=>{const f=$('restore').files[0];if(!f)return;try{let d;try{d=JSON.parse(await f.text())}catch{d=null}if(!d||!d.profile||!d.days||typeof d.profile!=='object'||typeof d.days!=='object')throw new Error('That file is not a Plate by plate backup.');if(!confirm('Replace what is on this device with the backup?'))return;P=d.profile;D={};for(const[k,x]of Object.entries(d.days))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&x)D[k]=x;if(!keep())throw new Error('This browser is blocking storage.');logDirty=setDirty=false;render();$('bkSt').textContent='Backup restored.'}catch(e){$('bkSt').textContent='Not restored. '+e.message}finally{$('restore').value=''}};
-function route(){const v=['progress','log','setup'].includes(location.hash.slice(1))?location.hash.slice(1):'progress';for(const a of document.querySelectorAll('nav a')){const on=a.hash==='#'+v;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('v-'+a.hash.slice(1)).hidden=!on}window.scrollTo(0,0)}
-$('fDate').value=today();$('fDate').max=today();addEventListener('hashchange',route);
-const l=local();if(l){P=l.profile||{};D=l.days||{}}
-if(!l&&!location.hash)location.hash='setup';
-render();route();navigator.storage?.persist?.().catch(()=>{});const opened=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==opened)location.reload()});
-})();
-</script>
-</body>
-</html>
+
+function TrimmedImage({ src, alt, force }: { src: string; alt: string; force?: Crop }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [state, setState] = useState<{ crop: Crop | null; ratio: number } | null>(null);
+
+  const analyse = () => {
+    const img = ref.current;
+    if (!img || !img.naturalWidth) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    if (force) { setState({ crop: force, ratio }); return; }
+    try {
+      setState({ crop: detectCrop(img), ratio });
+    } catch {
+      setState({ crop: null, ratio });
+    }
+  };
+
+  useEffect(() => {
+    if (ref.current?.complete) analyse();
+  }, [src]);
+
+  const c = state?.crop ?? null;
+  return (
+    <div className="relative overflow-hidden" style={c && state ? { aspectRatio: (c.w * state.ratio) / c.h } : undefined}>
+      <img
+        ref={ref}
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={analyse}
+        className={cn('block', c ? 'absolute max-w-none' : 'h-auto w-full')}
+        style={c ? { width: `${100 / c.w}%`, height: `${100 / c.h}%`, left: `${-(c.x / c.w) * 100}%`, top: `${-(c.y / c.h) * 100}%` } : undefined}
+      />
+    </div>
+  );
+}
+
+const isKbfCard = (title: string) => /(kain bull|kbf)/.test(title) && /card/.test(title);
+
+function uniqueWork(list: Work[]): Work[] {
+  const seen = new Set<string>();
+  let kbfCards = 0;
+  return list.filter(w => {
+    const title = w.title.trim().toLowerCase();
+    if (isKbfCard(title) && ++kbfCards > 1) return false;
+    const keys = [w.preview, title];
+    if (keys.some(k => seen.has(k))) return false;
+    keys.forEach(k => seen.add(k));
+    return true;
+  });
+}
+
+/* Web design cards */
+const previewBox = 'relative cursor-pointer overflow-hidden rounded-lg sm:rounded-2xl bg-muted transition-[height] duration-700 ease-in-out';
+
+function OceanCardSpread() {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center gap-3 bg-gradient-to-br from-white via-white to-neutral-100 p-4 sm:gap-4 sm:p-6">
+      <div className="relative aspect-[1.6] w-[47%] overflow-hidden rounded-lg shadow-[0_10px_28px_-10px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
+        <img src={oceanCardFront} alt="Ocean Massage Therapy business card front" className="h-full w-full object-cover" />
+      </div>
+      <div className="relative aspect-[1.6] w-[47%] overflow-hidden rounded-lg shadow-[0_10px_28px_-10px_rgba(0,0,0,0.35)] ring-1 ring-black/10">
+        <img src={oceanCardBack} alt="Ocean Massage Therapy business card back" className="h-full w-full object-cover" />
+      </div>
+    </div>
+  );
+}
+
+function ProjectCard({ project, index, onOpen }: { project: ClientProject; index: number; onOpen: OpenWork }) {
+  const primary = project.media[0];
+  const secondary = project.media[1];
+  const fit = hoverFit[project.title] ?? {};
+  const hasOceanCards = Boolean(fit.showOceanCards);
+  const hasHover = hasOceanCards || Boolean(secondary);
+  const trim = fit.trimTop ?? 0;
+  const slideCount = project.media.length + (hasOceanCards ? 1 : 0);
+
+  const frameRef = useRef<HTMLDivElement>(null);
+  const secRef = useRef<HTMLImageElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [hover, setHover] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const [width, setWidth] = useState(0);
+  const [ratio, setRatio] = useState(0);
+  const [mobileIdx, setMobileIdx] = useState(0);
+
+  useEffect(() => {
+    setTouch(window.matchMedia('(hover: none)').matches);
+  }, []);
+
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setWidth(entry.contentRect.width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [touch]);
+
+  const readRatio = () => {
+    const img = secRef.current;
+    if (img?.naturalWidth) setRatio(img.naturalWidth / img.naturalHeight);
+  };
+  useEffect(() => {
+    if (secRef.current?.complete) readRatio();
+  }, [touch]);
+
+  if (!primary) return null;
+
+  const boxHeight = width ? width / 1.6 : 280;
+  const imgHeight = width && ratio ? width / ratio : 0;
+  const visibleHeight = imgHeight * (1 - trim);
+  const showHover = hover && !touch && hasHover;
+  const reveal = Boolean(fit.grow) && !hasOceanCards && visibleHeight > boxHeight;
+  const applyTrim = !reveal && trim > 0 && imgHeight > 0 && visibleHeight >= boxHeight;
+
+  const handleMobileScroll = () => {
+    const el = scrollRef.current;
+    if (!el || !el.clientWidth) return;
+    setMobileIdx(Math.round(el.scrollLeft / el.clientWidth));
+  };
+
+  return (
+    <article className="group">
+      {touch && slideCount > 1 ? (
+        <div className="relative w-full overflow-hidden rounded-lg sm:rounded-2xl bg-muted">
+          <div
+            ref={scrollRef}
+            onScroll={handleMobileScroll}
+            className="flex aspect-[16/10] w-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {project.media.map((item, i) => (
+              <div
+                key={item.id}
+                className="relative h-full w-full shrink-0 snap-center cursor-pointer"
+                onClick={() => onOpen(item, project.media)}
+              >
+                <img
+                  src={item.preview}
+                  alt={item.title}
+                  loading={i === 0 && index === 0 ? 'eager' : 'lazy'}
+                  className="h-full w-full object-cover object-top"
+                />
+              </div>
+            ))}
+            {hasOceanCards && (
+              <div className="relative h-full w-full shrink-0 snap-center">
+                <OceanCardSpread />
+              </div>
+            )}
+          </div>
+          <div className="pointer-events-none absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 backdrop-blur">
+            {Array.from({ length: slideCount }, (_, i) => (
+              <span
+                key={i}
+                className={cn('h-1.5 rounded-full transition-all', mobileIdx === i ? 'w-3.5 bg-white' : 'w-1.5 bg-white/40')}
+              />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div
+          ref={frameRef}
+          className={cn(previewBox, 'w-full', !reveal && 'aspect-[16/10]')}
+          style={reveal && width ? { height: showHover ? visibleHeight : boxHeight } : undefined}
+          onClick={() => onOpen(primary, project.media)}
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
+        >
+          <img
+            src={primary.preview}
+            alt={primary.title}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            className="w-full object-cover"
+            style={{
+              height: reveal && width ? boxHeight : '100%',
+              objectPosition: fit.position ?? 'center top',
+              transformOrigin: fit.origin ?? 'center top',
+            }}
+          />
+
+          {hasHover && (
+            <div
+              className={cn(
+                'pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-300',
+                showHover ? 'opacity-100' : 'opacity-0',
+                reveal && !showHover && 'delay-500',
+              )}
+            >
+              {hasOceanCards ? (
+                <OceanCardSpread />
+              ) : secondary ? (
+                <img
+                  ref={secRef}
+                  src={secondary.preview}
+                  alt={`${project.title} secondary preview`}
+                  decoding="async"
+                  onLoad={readRatio}
+                  className={reveal || applyTrim ? 'absolute left-0 max-w-none' : 'h-full w-full object-cover'}
+                  style={
+                    reveal || applyTrim
+                      ? { top: -trim * imgHeight, width, height: imgHeight }
+                      : { objectPosition: fit.hoverPosition ?? 'center top' }
+                  }
+                />
+              ) : null}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="mt-3.5 flex items-start justify-between gap-4 px-0.5">
+        <div className="min-w-0">
+          <h3 className="truncate font-display text-lg font-semibold tracking-[-0.025em]">{project.title}</h3>
+          <p className="mt-0.5 truncate text-[11px] uppercase tracking-[0.12em] text-muted-foreground">0{index + 1} · {project.type}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3 pt-1.5 text-[11px] text-muted-foreground">
+          {project.link && (
+            <a href={project.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground">
+              Live site <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+          <button type="button" className="inline-flex items-center gap-1 hover:text-foreground" onClick={() => onOpen(primary, project.media)}>
+            Media ({project.media.length}) <ArrowUpRight className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/* Tool cards: expand on scroll (phone) and hover (computer) */
+function ToolCard({ work, title, blurb, trimTop = 0, zoom = 1, zoomX = 0.5, onOpen }: {
+  work: Work;
+  title: string;
+  blurb: string;
+  trimTop?: number;
+  zoom?: number;
+  zoomX?: number;
+  onOpen: OpenWork;
+}) {
+  const [open, setOpen] = useState(false);
+  const [touch, setTouch] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [width, setWidth] = useState(0);
+  const [ratio, setRatio] = useState(0);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    setTouch(window.matchMedia('(hover: none)').matches);
+    const el = frameRef.current;
+    if (!el) return;
+    setWidth(el.clientWidth);
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setWidth(entry.contentRect.width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!touch) return;
+    const el = frameRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: '-15% 0px -15% 0px', threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [touch]);
+
+  const readRatio = () => {
+    const img = imgRef.current;
+    if (img?.naturalWidth) setRatio(img.naturalWidth / img.naturalHeight);
+  };
+  useEffect(() => {
+    if (imgRef.current?.complete) readRatio();
+  }, []);
+
+  const narrow = width > 0 && width < 520;
+  const z = narrow ? 1 : zoom;
+  const zx = narrow ? 0.5 : zoomX;
+  const closedHeight = touch ? 330 : 420;
+  const fullHeight = width && ratio ? (width * z) / ratio - trimTop * z * width : closedHeight;
+  const isExpanded = touch ? inView : open;
+  const height = isExpanded ? Math.max(fullHeight, closedHeight) : closedHeight;
+  const hover = (v: boolean) => { if (!touch) setOpen(v); };
+
+  return (
+    <div className="group flex flex-col">
+      <div>
+        <div
+          ref={frameRef}
+          role="button"
+          tabIndex={0}
+          onClick={() => onOpen(work, [work])}
+          onKeyDown={e => { if (e.key === 'Enter') onOpen(work, [work]); }}
+          onMouseEnter={() => hover(true)}
+          onMouseLeave={() => hover(false)}
+          onFocus={() => hover(true)}
+          onBlur={() => hover(false)}
+          className={previewBox}
+          style={{ height }}
+        >
+          <img
+            ref={imgRef}
+            src={work.preview}
+            alt={work.title}
+            loading={title === 'Website package calculator' ? 'eager' : 'lazy'}
+            fetchPriority={title === 'Website package calculator' ? 'high' : 'auto'}
+            decoding="async"
+            onLoad={readRatio}
+            className="block h-auto"
+            style={{
+              width: `${z * 100}%`,
+              maxWidth: 'none',
+              marginLeft: `${-(z - 1) * zx * 100}%`,
+              marginTop: title === 'Website package calculator'
+                ? '0px'
+                : trimTop ? `${-trimTop * z * 100}%` : undefined,
+            }}
+          />
+          {!touch && (
+            <span className={cn(
+              'pointer-events-none absolute bottom-3 right-3 hidden items-center gap-1 rounded-full bg-background/85 px-3 py-1 text-xs font-medium text-foreground backdrop-blur transition-opacity duration-300 sm:inline-flex',
+              open ? 'opacity-0' : 'opacity-100',
+            )}>
+              Hover for full page <ChevronDown className="h-3.5 w-3.5" />
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="mt-3.5 flex items-start justify-between gap-4 px-0.5">
+        <div className="min-w-0">
+          <h3 className="font-display text-lg font-semibold tracking-[-0.025em]">{title}</h3>
+          <p className="mt-0.5 max-w-md text-[13px] leading-relaxed text-muted-foreground">{blurb}</p>
+        </div>
+        <button type="button" className="inline-flex shrink-0 items-center gap-1 pt-1.5 text-[11px] text-muted-foreground hover:text-foreground" onClick={() => onOpen(work, [work])}>
+          Full size <ArrowUpRight className="h-3 w-3" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* Business Launch Pack Scene */
+const deepShadow = 'shadow-[0_2.5cqw_5cqw_-1cqw_rgba(0,0,0,0.8)]';
+const glare: CSSProperties = { backgroundImage: 'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.055) 24%, rgba(255,255,255,0) 52%)' };
+
+function Glare({ className }: { className?: string }) {
+  return <div aria-hidden className={cn('pointer-events-none absolute inset-0', className)} style={glare} />;
+}
+
+function LaunchScene() {
+  return (
+    <div className="relative mx-auto w-full max-w-[900px] [container-type:inline-size]">
+      <div className="relative z-10 overflow-hidden rounded-xl border border-white/20 bg-black/80 shadow-[0_18px_45px_-20px_rgba(0,0,0,0.7)]">
+        {osGymDesktop ? (
+          <div className="relative aspect-[16/9]">
+            <img src={osGymDesktop} alt="OS Gym Maintenance website preview" className="h-full w-full object-cover object-top" />
+            <Glare />
+          </div>
+        ) : null}
+      </div>
+
+      {/* Three coordinated mockups, fanning out from the straight business card */}
+      <div className="relative z-20 -mt-5 flex items-end justify-center gap-[2.5%] px-[2%] sm:-mt-[7%] sm:gap-[2%]">
+        <div className="flex w-[26%] max-w-[210px] flex-col items-center sm:w-[26%] sm:max-w-none">
+          <div className="relative w-full -rotate-[4deg] overflow-hidden rounded-lg border border-white/25 bg-neutral-950 shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)] drop-shadow-[0_8px_10px_rgba(0,0,0,0.38)] sm:rounded-[1cqw]">
+            <div className="aspect-square">
+              <img src={launchKbfLogo} alt="KBF bull logo" className="h-full w-full object-contain" />
+            </div>
+            <Glare />
+          </div>
+        </div>
+
+        <div className="flex w-[43%] max-w-[340px] flex-col items-center sm:w-[42%] sm:max-w-none">
+          <div className="relative w-full rotate-0 overflow-hidden rounded-lg border border-white/25 bg-neutral-950 shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)] drop-shadow-[0_8px_10px_rgba(0,0,0,0.38)] sm:rounded-[0.8cqw]">
+            <div className="aspect-[1.6/1]">
+              <img src={launchKbfCard} alt="KBF black business card design" className="h-full w-full object-contain" />
+            </div>
+            <Glare />
+          </div>
+        </div>
+
+        <div className="flex w-[26%] max-w-[210px] flex-col items-center sm:w-[26%] sm:max-w-none">
+          <div className="relative w-full rotate-[4deg] overflow-hidden rounded-lg border border-white/20 bg-[radial-gradient(ellipse_at_85%_12%,rgba(66,133,244,0.22),transparent_48%),radial-gradient(ellipse_at_12%_88%,rgba(52,168,83,0.16),transparent_48%),linear-gradient(145deg,#202329_0%,#17191d_55%,#20201d_100%)] text-white shadow-[0_14px_32px_-14px_rgba(0,0,0,0.9)] drop-shadow-[0_8px_10px_rgba(0,0,0,0.38)] sm:rounded-[1cqw]">
+            <div className="aspect-square p-[7%]">
+              <div className="flex items-center justify-between gap-1 border-b border-white/10 pb-[5%]">
+                <span className="text-[8px] font-semibold tracking-[-0.04em] sm:text-[10px]">
+                  <span className="text-[#4285F4]">G</span><span className="text-white/90">oogle</span>
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/[0.06] px-[5%] py-[2%] text-[6px] font-medium tracking-[0.08em] text-white/60 sm:text-[8px]">BUSINESS</span>
+              </div>
+
+              <div className="mt-[9%]">
+                <p className="text-[8px] font-semibold leading-tight text-white sm:text-[10px]">Your business profile</p>
+                <p className="mt-[3%] text-[6px] leading-tight text-white/55 sm:text-[8px]">Shown on Google Search and Maps</p>
+              </div>
+
+              <div className="mt-[10%] rounded-[0.65cqw] border border-white/[0.12] bg-black/20 px-[6%] py-[8%] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                <div className="flex items-center justify-center gap-[3%]">
+                  <span className="text-[12px] font-bold leading-none sm:text-[15px]">5.0</span>
+                  <div className="flex items-center gap-[2%] text-[#F8C44F]">
+                    {Array.from({ length: 5 }, (_, i) => <Star key={i} className="h-[2.1cqw] min-h-[11px] w-[2.1cqw] min-w-[11px] fill-current drop-shadow-[0_0_5px_rgba(248,196,79,0.28)]" />)}
+                  </div>
+                </div>
+                <p className="mt-[5%] text-center text-[6px] font-medium leading-tight text-white/65 sm:text-[8px]">Customer reviews</p>
+              </div>
+
+              <div className="mt-[9%] flex items-center justify-center gap-[4%] text-[6px] font-medium text-white/60 sm:text-[8px]">
+                <MapPin className="h-[1.3cqw] min-h-[7px] w-[1.3cqw] min-w-[7px] text-[#7DB6FF]" />
+                Get found locally
+              </div>
+            </div>
+            <Glare />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Page */
+function Index() {
+  const [active, setActive] = useState<Work | null>(null);
+  const [viewerItems, setViewerItems] = useState<Work[]>([]);
+  const open: OpenWork = (item, items = [item]) => { setViewerItems(items); setActive(item); };
+  const labelWork: [Work, ...Work[]] = [piece(44)!, piece(16)!, piece(48)!, piece(11)!, piece(23)!, piece(5)!];
+
+  const renderLabelGrid = () => (
+    <div>
+      <div
+        className="cursor-pointer overflow-hidden rounded-lg sm:rounded-xl border border-primary-foreground/15 bg-primary"
+        onClick={() => open(labelWork[0], labelWork)}
+      >
+        <img
+          src={labelWork[0].preview}
+          alt={labelWork[0].title}
+          loading="lazy"
+          className="h-auto w-full object-contain transition-transform duration-300 hover:scale-[1.01]"
+        />
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        {labelWork.slice(1, 4).map(item => (
+          <div
+            key={item.id}
+            className="cursor-pointer overflow-hidden rounded-lg border border-primary-foreground/15 bg-primary"
+            onClick={() => open(item, labelWork)}
+          >
+            <img
+              src={item.preview}
+              alt={item.title}
+              loading="lazy"
+              className="h-auto w-full object-contain transition-transform duration-300 hover:scale-[1.02]"
+            />
+          </div>
+        ))}
+      </div>
+      <Button variant="link" className="mt-4 px-0 text-primary-foreground hover:text-primary-foreground/80" onClick={() => open(labelWork[0], labelWork)}>
+        View label artwork & campaigns <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+
+  return (
+    <main className="min-h-screen overflow-x-clip">
+      <div className="relative overflow-hidden">
+        <Smudge className="-right-48 top-16 h-[360px] w-[520px] sm:-right-40 sm:top-14 sm:h-[540px] sm:w-[820px]" />
+
+        <nav className="page-width relative flex items-center justify-between gap-6 py-6" aria-label="Main navigation">
+          <a href="#top" className="font-display text-2xl font-bold tracking-[-0.06em]" aria-label="Ruan Ellis home">Ru.</a>
+          <div className="flex items-center gap-6 text-sm sm:gap-8">
+            <a href="#work" className="hover:underline">Work</a>
+            <a href="#tools" className="hover:underline">Tools</a>
+            <a href="#about" className="hover:underline">About</a>
+            <a href="#contact" className="hover:underline">Contact</a>
+          </div>
+        </nav>
+
+        <section id="top" className="page-width relative pb-16 pt-8 sm:pt-14 lg:pb-28">
+          <div className="max-w-3xl [text-shadow:none]">
+            <p className="inline-flex items-center gap-2 rounded-2xl border border-border bg-background/70 px-3.5 py-1.5 text-xs font-medium backdrop-blur sm:rounded-full">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
+              Open to remote & contract roles
+            </p>
+            <h1 className="hero-title mt-8 font-display font-bold leading-none tracking-[-0.04em]">Ruan Ellis</h1>
+            <p className="mt-6 font-display text-2xl font-medium leading-snug tracking-[-0.02em] text-foreground sm:text-3xl">Digital designer & web builder.</p>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Based in Exeter, Devon. I design and build high-converting websites, brand identities and automated lead funnels, with 8+ years launching digital brands and independent ventures.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="border-0 text-white hover:opacity-90" style={{ backgroundImage: accentGradient }}>
+                <a href="#work">View selected work <ArrowRight /></a>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="bg-background/70 backdrop-blur"><a href="mailto:Ruanellis01@gmail.com">Get in touch <Mail /></a></Button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="work" className="border-t border-border">
+        <div className="page-width section-space relative">
+          <div className="mb-10 max-w-2xl sm:mb-12">
+            <h2 className="font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl lg:text-5xl">Web design.</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">Websites designed and built from scratch. Hover or swipe to see secondary pages, or click to open full resolution designs.</p>
+          </div>
+
+          <div className="grid items-start gap-x-4 gap-y-10 md:grid-cols-2 lg:gap-x-5 lg:gap-y-12">
+            {clientProjects.map((project, index) => (
+              <ProjectCard key={project.title} project={project} index={index} onOpen={open} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="tools" className="border-y border-border bg-muted/40">
+        <div className="page-width section-space relative">
+          <div className="mb-10 max-w-2xl sm:mb-12">
+            <h2 className="font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl lg:text-5xl">Tools & funnels.</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">Working conversion products I designed and built with Lovable, React and Tailwind.</p>
+          </div>
+
+          <div className="grid items-start gap-x-4 gap-y-10 md:grid-cols-2 lg:gap-x-5">
+            <ToolCard
+              work={plannerWork}
+              title="Website package calculator"
+              blurb="Interactive 4 step package and price estimator with transparent options and automated client enquiry capture."
+              trimTop={calculatorTrimTop}
+              zoom={calculatorZoom.zoom}
+              zoomX={calculatorZoom.x}
+              onOpen={open}
+            />
+            <ToolCard
+              work={funnelWork}
+              title="Trade quote funnel"
+              blurb="Multi step quote funnel for local electricians and trades, built to turn cold clicks into qualified leads."
+              onOpen={open}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="launch" className="relative overflow-hidden bg-primary text-primary-foreground">
+        <Smudge shape="wide" className="left-1/2 top-1/2 h-[560px] w-[125%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-70 sm:h-[700px] sm:w-[115%]" />
+        <div className="page-width section-space relative">
+          <div className="relative isolate overflow-hidden rounded-[1.4rem] border border-white/[0.13] bg-[linear-gradient(135deg,rgba(31,31,35,0.58),rgba(19,19,23,0.44)_48%,rgba(28,28,32,0.54))] p-4 shadow-[0_24px_70px_-38px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.09)] backdrop-blur-md sm:rounded-[1.8rem] sm:p-7 lg:p-9">
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,255,255,0.065),transparent_42%),linear-gradient(145deg,rgba(255,255,255,0.02),transparent_58%)]" />
+            <div className="relative z-10 lg:grid lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
+            <div className="hidden lg:block">
+              <h2 className="font-display text-3xl font-bold tracking-[-0.035em] text-primary-foreground sm:text-4xl lg:text-5xl">Business Launch Pack</h2>
+              <p className="mt-3 font-display text-2xl font-medium leading-tight tracking-[-0.03em] text-primary-foreground/90">Everything a new business needs to launch.</p>
+              <p className="mt-5 leading-relaxed text-primary-foreground/75">A complete package I designed and built, sold through Bank Media UK. A new business gets a credible look and a way to take enquiries from day one.</p>
+              <ul className="my-6 flex flex-wrap gap-2 text-xs">
+                {['Logo', 'Business cards', 'Website', 'Google Business Profile'].map(item => (
+                  <li key={item} className="rounded-full border border-primary-foreground/25 bg-primary-foreground/[0.07] px-3 py-1 text-primary-foreground/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">{item}</li>
+                ))}
+              </ul>
+              {launchSiteUrl ? (
+                <Button asChild variant="link" className="h-auto p-0 text-primary-foreground hover:text-primary-foreground/80">
+                  <a href={launchSiteUrl} target="_blank" rel="noreferrer">Visit Bank Media UK <ArrowUpRight className="ml-1 h-3.5 w-3.5" /></a>
+                </Button>
+              ) : (
+                <Button variant="link" className="h-auto p-0 text-primary-foreground hover:text-primary-foreground/80" onClick={() => open(launchWork[0]!, launchWork)}>
+                  View the pack <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
+                </Button>
+              )}
+            </div>
+
+            <div className="lg:hidden">
+              <h2 className="max-w-[14ch] font-display text-4xl font-bold leading-[0.98] tracking-[-0.045em] text-primary-foreground">Business Launch Pack</h2>
+              <p className="mt-4 max-w-[20ch] font-display text-2xl font-medium leading-tight tracking-[-0.03em] text-primary-foreground/90">Everything a new business needs to launch.</p>
+            </div>
+
+            <div className="my-7 lg:hidden">
+              <LaunchScene />
+            </div>
+
+            <div className="lg:hidden">
+              <p className="leading-relaxed text-primary-foreground/80">A complete package I designed and built, sold through Bank Media UK. A new business gets a credible look and a way to take enquiries from day one.</p>
+              <ul className="mt-6 flex flex-wrap gap-2 text-xs">
+                {['Logo', 'Business cards', 'Website', 'Google Business Profile'].map(item => (
+                  <li key={item} className="rounded-full border border-primary-foreground/25 bg-primary-foreground/[0.07] px-3 py-1.5 text-primary-foreground/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">{item}</li>
+                ))}
+              </ul>
+              {launchSiteUrl ? (
+                <Button asChild variant="link" className="mt-6 h-auto p-0 text-primary-foreground hover:text-primary-foreground/80">
+                  <a href={launchSiteUrl} target="_blank" rel="noreferrer">Visit Bank Media UK <ArrowUpRight className="ml-1 h-3.5 w-3.5" /></a>
+                </Button>
+              ) : (
+                <Button variant="link" className="mt-6 h-auto p-0 text-primary-foreground hover:text-primary-foreground/80" onClick={() => open(launchWork[0]!, launchWork)}>
+                  View the pack <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
+                </Button>
+              )}
+            </div>
+
+            <div className="hidden lg:block">
+              <LaunchScene />
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reviews" className="page-width section-space">
+        <div className="mb-10 max-w-2xl sm:mb-12">
+          <h2 className="font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl lg:text-5xl">Client reviews.</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">Feedback from business owners and partners on identity design, web builds, print and marketing.</p>
+        </div>
+
+        <div className="grid gap-8 md:grid-cols-3">
+          {orderedReviews.map(review => (
+            <figure key={review.name} className="flex flex-col rounded-lg sm:rounded-xl border border-border bg-card p-6 sm:p-8">
+              <div className="flex items-center gap-4">
+                <img src={review.avatar} alt={review.name} className="h-20 w-20 shrink-0 rounded-full border border-border object-cover" loading="lazy" />
+                <figcaption className="min-w-0">
+                  <p className="font-display text-xl font-semibold leading-tight text-foreground">{review.name}</p>
+                  <p className="mt-1 text-xs leading-snug text-muted-foreground">{review.role}</p>
+                  <div className="mt-2 flex gap-0.5 text-foreground" aria-label="5 out of 5 stars">
+                    {Array.from({ length: 5 }, (_, index) => <Star key={index} className="h-3.5 w-3.5 fill-current" />)}
+                  </div>
+                </figcaption>
+              </div>
+              <blockquote className="mt-6 flex-1 text-sm leading-relaxed text-muted-foreground">"{review.quote}"</blockquote>
+              <Button variant="link" className="mt-4 h-auto justify-start p-0 text-xs text-muted-foreground hover:text-foreground" onClick={() => open(review.source)}>
+                Original review graphic <ArrowUpRight className="ml-1 h-3 w-3" />
+              </Button>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-primary text-primary-foreground">
+        <div className="page-width section-space">
+          <div className="grid items-start gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+            <div className="lg:pt-2">
+              <h2 className="font-display text-3xl font-bold tracking-[-0.035em] text-primary-foreground sm:text-4xl lg:text-5xl">The Skank Bank</h2>
+              <p className="mt-3 font-display text-2xl font-medium leading-tight tracking-[-0.03em] text-primary-foreground/90">Eight years running the label. Every design my own.</p>
+
+              <div className="my-8 lg:hidden">{renderLabelGrid()}</div>
+
+              <p className="mt-5 leading-relaxed text-primary-foreground/75">I founded The Skank Bank in 2017 and ran it solo across A&R, audio production, release artwork, video direction, merchandise and organic campaigns, growing an independent label and community to 14M+ streams and 30k+ followers.</p>
+              <p className="mt-3 leading-relaxed text-primary-foreground/75">Dub Pack Vol. 2 sits alongside release covers, Patreon drops, e-commerce products and campaigns for an active 8k subscriber base.</p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Button asChild size="sm" variant="secondary">
+                  <a href="https://soundcloud.com/theskankbank" target="_blank" rel="noreferrer"><Music className="mr-1.5 h-3.5 w-3.5" /> SoundCloud</a>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10">
+                  <a href="https://instagram.com/theskankbank" target="_blank" rel="noreferrer"><Instagram className="mr-1.5 h-3.5 w-3.5" /> Instagram</a>
+                </Button>
+              </div>
+
+              <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-primary-foreground/20 pt-6">
+                {labelStats.map(stat => <div key={stat.label}><dt className="font-display text-2xl font-semibold sm:text-3xl">{stat.value}</dt><dd className="mt-1 text-xs text-primary-foreground/60">{stat.label}</dd></div>)}
+              </dl>
+            </div>
+
+            <div className="hidden lg:block">{renderLabelGrid()}</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="archive" className="page-width section-space">
+        <div className="mb-10 max-w-2xl sm:mb-12">
+          <h2 className="font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl lg:text-5xl">Visual archive.</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">Logos, print, social campaigns and release covers. Click any piece to view it uncropped at full size.</p>
+        </div>
+        <VaultSection onOpen={open} />
+      </section>
+
+      <section id="about" className="border-t border-border bg-muted/30">
+        <div className="page-width section-space">
+          <div className="grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div className="lg:sticky lg:top-8">
+              <div className="mb-5 flex items-center gap-4">
+                <img src={avatarRuan} alt="Ruan Ellis" className="h-[68px] w-[68px] shrink-0 rounded-full border border-border object-cover object-center shadow-sm" loading="lazy" />
+                <h2 className="font-display text-3xl font-bold tracking-[-0.035em] sm:text-4xl lg:text-5xl">About me.</h2>
+              </div>
+              <dl className="mt-8 grid max-w-sm gap-4 text-sm">
+                {[
+                  { icon: MapPin, label: 'Location', value: 'Exeter, Devon' },
+                  { icon: Laptop, label: 'Work setup', value: 'Remote, or hybrid across Bristol, Bath & London' },
+                  { icon: Briefcase, label: 'Status', value: 'Open to contract, part time & full time roles' },
+                ].map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300"><Icon className="h-4 w-4" /></span>
+                    <div><dt className="text-xs text-muted-foreground">{label}</dt><dd className="font-medium text-foreground">{value}</dd></div>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div>
+              <p className="font-display text-2xl leading-snug tracking-[-0.025em] text-foreground sm:text-3xl">I care about how things look, how they work and whether they help a business move forward.</p>
+              <div className="mt-6 space-y-4 leading-relaxed text-muted-foreground">
+                <p>I'm a 25 year old digital designer and web builder with 8+ years of hands on experience launching digital brands and independent ventures. I started out designing event artwork and promo content, and that visual foundation evolved into building commercial websites and automated digital systems.</p>
+                <p>Through Bank Media UK I handle client work end to end: responsive websites, vector brand marks, print collateral, local SEO, advertising campaigns and automated quote funnels. I also built and operate an internal agency dashboard OS to manage leads, projects and workflows.</p>
+                <p>Running The Skank Bank gave me founder level experience beyond design: managing releases, deadlines, e-commerce and an organic community of over 30,000 followers.</p>
+              </div>
+
+              <div className="mt-8">
+                <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground">Core capabilities</h3>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                  {[
+                    'Commercial Web Design', 'Lovable & React', 'Tailwind CSS', 'Wix Studio', 'Shopify',
+                    'Brand Identity & Vector Logos', 'Automated Lead Funnels', 'Interactive Calculators',
+                    'Local SEO & Google Setup', 'Promo Video & Motion', 'Figma & Canva',
+                  ].map(skill => <span key={skill} className="rounded-full border border-border bg-card px-3 py-1.5 font-medium text-foreground">{skill}</span>)}
+                </div>
+              </div>
+
+              <div className="mt-10 grid gap-8 border-t border-border pt-8 sm:grid-cols-2">
+                <div>
+                  <h3 className="font-display text-base font-semibold text-foreground">Experience</h3>
+                  <ol className="relative mt-4 space-y-4 border-l border-border pl-5">
+                    {[
+                      { title: 'Founder & Designer, Bank Media UK', when: '2021 to present' },
+                      { title: 'Founder & Creative Director, The Skank Bank', when: '2017 to present' },
+                      { title: 'Freelance Digital Designer & Content Creator', when: '2018 to 2021' },
+                    ].map(row => (
+                      <li key={row.title} className="relative text-sm">
+                        <span className="absolute -left-[25px] top-1.5 h-2 w-2 rounded-full bg-violet-500" />
+                        <span className="block font-medium text-foreground">{row.title}</span>
+                        <span className="text-muted-foreground">{row.when}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-semibold text-foreground">Education</h3>
+                  <ol className="relative mt-4 space-y-4 border-l border-border pl-5">
+                    {[
+                      { title: 'dBs Institute Bristol', when: 'BA (Hons) Sound & Audio, First Class, 2019 to 2022' },
+                      { title: 'Exeter College', when: 'Digital Marketing Bootcamp, 2025 to 2026' },
+                      { title: 'Exeter College', when: 'BTEC Music Technology, 2017 to 2019' },
+                    ].map(row => (
+                      <li key={row.when} className="relative text-sm">
+                        <span className="absolute -left-[25px] top-1.5 h-2 w-2 rounded-full bg-violet-500" />
+                        <span className="block font-medium text-foreground">{row.title}</span>
+                        <span className="text-muted-foreground">{row.when}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+              <div className="mt-8">
+                <Button asChild variant="outline" size="sm"><a href="https://www.linkedin.com/in/ruanellis/" target="_blank" rel="noreferrer"><Linkedin /> LinkedIn</a></Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" className="relative overflow-hidden border-t border-border">
+        <Smudge shape="bloom" className="-left-40 -top-16 h-[300px] w-[500px] opacity-80 sm:-left-24 sm:h-[400px] sm:w-[660px]" />
+        <div className="page-width section-space relative text-center">
+          <h2 className="font-display text-4xl font-bold tracking-[-0.04em] sm:text-6xl">Let's build something real.</h2>
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">Whether you need a website, a brand refresh, or a designer who can take a project from rough concept to live, my inbox is open.</p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <Button asChild size="lg" className="border-0 text-white hover:opacity-90" style={{ backgroundImage: accentGradient }}><a href="mailto:Ruanellis01@gmail.com"><Mail /> Ruanellis01@gmail.com</a></Button>
+            <Button asChild variant="outline" size="lg" className="bg-background/70 backdrop-blur"><a href="tel:07572906193"><Phone /> 07572906193</a></Button>
+          </div>
+          <p className="mt-16 text-xs text-muted-foreground">Ruan Ellis · Digital Designer & Web Builder · Exeter, UK</p>
+        </div>
+      </section>
+
+      <WorkViewer active={active} items={viewerItems} onChange={setActive} />
+    </main>
+  );
+}
+
+function VaultSection({ onOpen }: { onOpen: (item: Work, items: Work[]) => void }) {
+  const [category, setCategory] = useState('All');
+  const [limit, setLimit] = useState(12);
+  const items = uniqueWork(filterWork(category));
+
+  const forceFor = (title: string): Crop | undefined => {
+    const t = title.toLowerCase();
+    if (t.includes('kain bull') && t.includes('logo')) {
+      return { x: 0, y: 0, w: 1, h: 1 };
+    }
+    return undefined;
+  };
+
+  return (
+    <>
+      <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-border pb-4" role="group" aria-label="Artwork categories">
+        {categories.map(itemCategory => (
+          <Button
+            key={itemCategory}
+            variant="ghost"
+            aria-pressed={category === itemCategory}
+            onClick={() => { setCategory(itemCategory); setLimit(12); }}
+            className={cn(
+              'h-9 rounded-none px-0 hover:bg-transparent',
+              category === itemCategory ? 'border-b-2 border-violet-500 font-medium text-foreground' : 'text-muted-foreground',
+            )}
+          >
+            {itemCategory}
+          </Button>
+        ))}
+        <span className="ml-auto text-xs text-muted-foreground">{items.length} pieces</span>
+      </div>
+
+      <div className="columns-2 gap-4 [column-fill:balance] sm:columns-3 sm:gap-5" data-testid="visual-vault">
+        {items.slice(0, limit).map(item => (
+          <figure key={item.id} className="group mb-4 inline-block w-full [break-inside:avoid] sm:mb-5" title={`${item.title} (id: ${item.id})`}>
+            <button
+              type="button"
+              className="block w-full cursor-pointer overflow-hidden rounded-lg sm:rounded-xl bg-muted/40 ring-1 ring-border transition-shadow group-hover:ring-violet-400/60"
+              onClick={() => onOpen(item, items)}
+            >
+              <TrimmedImage src={item.preview} alt={item.title} force={forceFor(item.title)} />
+            </button>
+            <figcaption className="pt-2 text-xs sm:text-sm">
+              <span className="block truncate font-medium text-foreground">{item.title}</span>
+              <span className="mt-0.5 block truncate text-[11px] text-muted-foreground sm:text-xs">{item.category}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      {limit < items.length && (
+        <div className="mt-10 text-center">
+          <Button variant="outline" onClick={() => setLimit(value => value + 12)}>Show more work <ArrowRight /></Button>
+        </div>
+      )}
+    </>
+  );
+}
