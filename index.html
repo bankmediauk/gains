@@ -698,6 +698,321 @@ try{
     keep();localStorage.setItem('pbp-seed2','1')
   }
 }catch{}
+/* calendar and activity redesign */
+strip=()=>{};
+lineChart=()=>{};
+
+detailHtml=function(d){
+  const x=D[d]||{},T=P.kcalTarget,c=col(x.kcal);
+  const previous=weighIns().filter(p=>p.d<d).at(-1);
+  const change=x.weight!=null&&previous?x.weight-previous.w:null;
+  const arrow=change==null||Math.abs(change)<.05?'':`<small class="weight-change ${change<0?'down':'up'}">${change>0?'↑':'↓'} ${fmtD(change)}</small>`;
+  let h=`<div class="day-detail-head"><b>${longDay(d)}</b><button type="button" data-log="${d}">${logged(d)?'Edit day':'Log this day'}</button></div>`;
+  if(!logged(d))return h+'<p class="mut small">Nothing logged for this day yet.</p>';
+
+  h+=`<div class="day-detail-stats">
+    <div><span>Training</span><b>${x.workout?esc(x.workout):'Rest day'}</b></div>
+    <div><span>Calories</span><b>${x.kcal!=null?x.kcal.toLocaleString('en-GB')+' kcal':'Not logged'}</b></div>
+    <div><span>Weight</span><b>${x.weight!=null?esc(fmt(x.weight)):'Not logged'}</b>${arrow}</div>
+  </div>`;
+
+  if(x.kcal!=null&&T){
+    const over=x.kcal-T;
+    h+=`<p class="day-target">${Math.abs(over).toLocaleString('en-GB')} kcal ${over>=0?'over':'below'} your target</p>`;
+  }
+  if((x.done||[]).length){
+    h+=`<div class="day-exercises"><span>Exercises completed</span>${x.done.map(e=>{
+      const[a,b]=split(e);
+      return `<p>${esc(a)}${b?` <small>${esc(b)}</small>`:''}</p>`;
+    }).join('')}</div>`;
+  }
+  return h
+};
+
+calendar=function(){
+  const t=parse(today()),m=new Date(t.getFullYear(),t.getMonth()+cm,1,12);
+  const first=(m.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  $('calT').textContent=m.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  $('cNext').disabled=cm>=0;
+
+  const previousWeights=weighIns();
+  let sessions=0,h='';
+  h+=['M','T','W','T','F','S','S'].map(c=>`<i class="dh">${c}</i>`).join('');
+  for(let i=0;i<first;i++)h+='<i class="cal-empty"></i>';
+
+  for(let k=1;k<=len;k++){
+    const d=iso(new Date(m.getFullYear(),m.getMonth(),k,12)),x=D[d]||{};
+    if(x.trained)sessions++;
+
+    const prev=previousWeights.filter(p=>p.d<d).at(-1);
+    const change=x.weight!=null&&prev?x.weight-prev.w:null;
+    const weightChange=change==null||Math.abs(change)<.05?'':`<span class="cal-change ${change<0?'down':'up'}">${change>0?'↑':'↓'}</span>`;
+    const calories=x.kcal!=null?`<span class="cal-kcal">${x.kcal.toLocaleString('en-GB')}</span>`:'';
+    const weight=x.weight!=null?`<span class="cal-weight">${esc(fmt(x.weight))}${weightChange}</span>`:'';
+    const workout=x.trained?'<span class="cal-trained">✓</span>':'';
+
+    h+=`<button type="button" data-d="${d}" class="cd${d===today()?' td':''}${d===sel?' sel':''}" aria-label="${longDay(d)}"${d>today()?' disabled':''}>
+      <span class="dn">${k}</span>
+      <span class="cal-info">${calories}${weight}</span>
+      ${workout}
+      <i style="height:${fillH(x.kcal)}%;--c:${col(x.kcal)}"></i>
+    </button>`;
+  }
+
+  $('calN').textContent=`${sessions} workout${sessions===1?'':'s'}`;
+  $('cal').innerHTML=h;
+
+  let detail=$('dayDetail');
+  if(!detail){
+    detail=document.createElement('div');
+    detail.id='dayDetail';
+    $('cal').insertAdjacentElement('afterend',detail);
+  }
+  detail.innerHTML=sel?detailHtml(sel):'<p class="cal-help">Select a day to see its training, calories and weight.</p>';
+
+  $('legend').innerHTML='<span><em style="background:var(--good)">✓</em> Workout completed</span><span><i style="display:inline-block;width:15px;height:4px;background:var(--brand);border-radius:3px"></i> Calorie intake</span>';
+  $('cal').onclick=e=>{
+    const edit=e.target.closest('[data-log]');
+    if(edit){
+      $('fDate').value=edit.dataset.log;
+      logDirty=false;
+      fillLog();
+      location.hash='log';
+      return;
+    }
+    const b=e.target.closest('[data-d]');
+    if(!b)return;
+    sel=sel===b.dataset.d?null:b.dataset.d;
+    calendar();
+  };
+};
+
+setOpen=function(){
+  open=true;
+  $('mod').classList.add('open');
+  $('mh').setAttribute('aria-expanded','true');
+};
+
+$('mh').addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopImmediatePropagation();
+},true);
+
+$('grip').hidden=true;
+$('mod').addEventListener('pointerdown',e=>{
+  if(e.target.closest('.dz'))e.stopImmediatePropagation();
+},true);
+
+$('strip').onclick=null;
+
+$('cal').onclick=e=>{
+  const edit=e.target.closest('[data-log]');
+  if(edit){
+    $('fDate').value=edit.dataset.log;
+    logDirty=false;
+    fillLog();
+    location.hash='log';
+    return;
+  }
+  const b=e.target.closest('[data-d]');
+  if(!b)return;
+  sel=sel===b.dataset.d?null:b.dataset.d;
+  calendar();
+};
+
+$('cPrev').onclick=()=>{cm--;calendar()};
+$('cNext').onclick=()=>{cm=Math.min(0,cm+1);calendar()};
+
+const redesign=document.createElement('style');
+redesign.textContent=`
+.mod{
+  margin-top:30px;
+  padding:16px 14px 14px;
+  border-radius:13px;
+}
+.mh{
+  padding:2px 2px 14px;
+  cursor:default;
+  touch-action:auto;
+}
+.mh h2{font-size:17px}
+.mh .chev{display:none}
+.f-strip,.strip{display:none!important}
+.f-cal{
+  display:block;
+  grid-template-rows:1fr;
+  opacity:1;
+}
+.f-cal>div{overflow:visible}
+.cnav{
+  margin-top:0;
+  padding:12px 2px 14px;
+}
+.cal{
+  gap:5px;
+}
+.cd{
+  aspect-ratio:1/1.2;
+  border-radius:6px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  padding:6px 5px 5px;
+  text-align:left;
+}
+.cd .dn{
+  position:relative;
+  top:auto;
+  left:auto;
+  font-size:12px;
+  line-height:1.1;
+  z-index:1;
+}
+.cd i{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:3px!important;
+  opacity:1;
+  background:var(--c)!important;
+}
+.cd .cal-info{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin-top:5px;
+  min-width:0;
+  z-index:1;
+}
+.cal-kcal{
+  color:var(--ink);
+  font-size:10px;
+  font-weight:700;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.cal-weight{
+  display:flex;
+  align-items:center;
+  gap:2px;
+  color:var(--mut);
+  font-size:9px;
+  line-height:1.1;
+  white-space:nowrap;
+}
+.cal-change{font-size:10px;font-weight:800}
+.cal-change.down,.weight-change.down{color:var(--good)}
+.cal-change.up,.weight-change.up{color:var(--warn)}
+.cal-trained{
+  position:absolute;
+  right:5px;
+  bottom:6px;
+  z-index:1;
+  display:grid;
+  place-items:center;
+  width:15px;
+  height:15px;
+  border-radius:50%;
+  background:var(--good);
+  color:#07140b;
+  font-size:10px;
+  font-weight:900;
+}
+.cd.sel{background:var(--s3)}
+.cd:disabled{opacity:.25}
+.cal-empty{display:block}
+.day-detail{
+  margin-top:13px;
+}
+#dayDetail{
+  margin-top:13px;
+  padding:13px;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.day-detail-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:12px;
+}
+.day-detail-head b{font-size:14px}
+.day-detail-head button{
+  padding:6px 10px;
+  border:1px solid var(--brand);
+  color:var(--brand);
+  background:transparent;
+  font-size:12px;
+  border-radius:6px;
+}
+.day-detail-stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+.day-detail-stats>div{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.day-detail-stats span,.day-exercises>span{
+  color:var(--mut);
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  font-weight:700;
+}
+.day-detail-stats b{
+  font-size:13px;
+  line-height:1.3;
+  overflow-wrap:anywhere;
+}
+.weight-change{
+  font-size:11px;
+  font-weight:700;
+}
+.day-target{
+  margin-top:12px;
+  color:var(--mut);
+  font-size:11px;
+}
+.day-exercises{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  border-top:1px solid var(--line);
+  margin-top:12px;
+  padding-top:10px;
+}
+.day-exercises p{
+  font-size:12px;
+}
+.day-exercises small{color:var(--mut)}
+#dayDetail .cal-help{padding:0}
+.chart:has(#wChart){display:none}
+@media(max-width:380px){
+  .cal{gap:3px}
+  .cd{padding:5px 3px}
+  .cal-kcal{font-size:9px}
+  .cal-weight{font-size:8px}
+  .day-detail-stats{gap:5px}
+  .day-detail-stats b{font-size:12px}
+}
+`;
+document.head.appendChild(redesign);
+
+$('mh').querySelector('h2').textContent='Activity';
+$('mSum').textContent='Your daily progress at a glance';
+$('mod').classList.add('open');
+$('mh').setAttribute('aria-expanded','true');
+
+const weightChart=$('wChart')?.closest('.chart');
+if(weightChart)weightChart.remove();
 render();route();
 navigator.storage?.persist?.().catch(()=>{});
 const opened=today();
