@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en-GB">
 <head>
@@ -106,7 +107,9 @@ p{margin:0}.mut{color:var(--mut)}.small{font-size:13px}h2{font-weight:650;font-s
 .mod:not(.expanded) .legend,.mod:not(.expanded) #dayDetail{display:none}
 .mod.expanded .fold{padding-top:8px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:12px 2px 0;font-size:11px;color:var(--mut)}
-.legend span{display:flex;align-items:center;gap:6px}.legend em{font-style:normal;font-weight:800;color:#fff;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:9px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend em{font-style:normal;font-weight:800;color:#fff;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;font-size:9px}
+.legend .sw{display:inline-block;flex:none;width:10px;height:10px;border-radius:3px}
 .cal-grad{display:inline-block;width:28px;height:4px;border-radius:3px;background:linear-gradient(90deg,#e5484d 0%,#f5a524 45%,#20c864 78%,#0c7a3e 100%)}
 .cnav{display:flex;align-items:center;justify-content:space-between;padding:11px 2px 13px;border-top:1px solid var(--line);margin-top:2px}
 .cnav b{font-weight:700;font-size:15px}.cnav small{color:var(--mut);font-size:12px;margin-left:8px}
@@ -309,43 +312,28 @@ function body(g,m,c){
  <circle cx="100" cy="150" r="105" fill="url(#bodyGlow)"/>
  <ellipse cx="100" cy="343" rx="47" ry="4" fill="${base}"/>
  <g stroke="${light?'#bcbcbc':'#101010'}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-  <!-- Head and neck -->
   <path d="M91 39 Q90 32 88 26 Q85 9 100 7 Q115 9 112 26 Q110 34 109 39 L109 51 L91 51Z" fill="url(#bodyFill)"/>
   <path d="M91 38 Q100 43 109 38 L109 51 L91 51Z" fill="url(#bodyFill)"/>
-  <!-- Trapezius and shoulders -->
   <path d="M91 48 Q80 47 69 52 L49 61 Q39 64 35 75 L43 91 Q53 88 65 81 L82 70 L100 66 L118 70 L135 81 Q147 88 157 91 L165 75 Q161 64 151 61 L131 52 Q120 47 109 48Z" fill="url(#bodyFill)"/>
-  <!-- Chest -->
   <path d="M69 57 Q82 52 98 58 L100 91 Q87 96 72 87 Q62 80 63 68Z" fill="${fill(push)}" opacity="${opacity(push)}"/>
   <path d="M131 57 Q118 52 102 58 L100 91 Q113 96 128 87 Q138 80 137 68Z" fill="${fill(push)}" opacity="${opacity(push)}"/>
-  <!-- Chest separation -->
   <path d="M100 61 L100 91" fill="none" stroke="${base}" stroke-width="2"/>
-  <!-- Arms -->
   <path d="M43 72 Q32 72 28 84 Q23 99 19 117 Q16 128 22 135 Q29 139 34 130 L47 101 Q54 88 52 79Z" fill="${fill(push)}" opacity="${opacity(push)}"/>
   <path d="M157 72 Q168 72 172 84 Q177 99 181 117 Q184 128 178 135 Q171 139 166 130 L153 101 Q146 88 148 79Z" fill="${fill(push)}" opacity="${opacity(push)}"/>
-  <!-- Forearms -->
   <path d="M22 130 Q15 137 14 153 Q12 169 17 182 Q20 189 27 184 Q34 177 34 161 L35 136Z" fill="url(#bodyFill)"/>
   <path d="M178 130 Q185 137 186 153 Q188 169 183 182 Q180 189 173 184 Q166 177 166 161 L165 136Z" fill="url(#bodyFill)"/>
-  <!-- Torso -->
   <path d="M65 81 Q78 91 100 92 Q122 91 135 81 L140 113 Q138 134 132 154 L124 181 Q112 190 100 190 Q88 190 76 181 L68 154 Q62 134 60 113Z" fill="url(#bodyFill)"/>
-  <!-- Back/lat accents -->
   <path d="M65 88 Q59 105 65 126 Q70 143 81 153 L89 121 L84 95Z" fill="${fill(pull)}" opacity="${opacity(pull)}"/>
   <path d="M135 88 Q141 105 135 126 Q130 143 119 153 L111 121 L116 95Z" fill="${fill(pull)}" opacity="${opacity(pull)}"/>
-  <!-- Abdominal definition -->
   <path d="M100 98 L100 178 M82 119 Q91 122 99 119 M101 119 Q109 122 118 119 M80 139 Q90 142 99 139 M101 139 Q110 142 120 139 M83 158 Q91 161 99 158 M101 158 Q109 161 117 158" fill="none" stroke="${base}" stroke-width="1.7" opacity=".7"/>
-  <!-- Obliques -->
   <path d="M68 125 Q73 144 79 158 M132 125 Q127 144 121 158" fill="none" stroke="#111" stroke-width="2" opacity=".3"/>
-  <!-- Pelvis -->
   <path d="M76 177 Q100 189 124 177 L130 198 Q117 211 100 212 Q83 211 70 198Z" fill="url(#bodyFill)"/>
-  <!-- Legs -->
   <path d="M73 195 Q86 207 99 207 L96 253 Q93 278 88 303 L82 329 Q75 337 67 330 Q64 324 67 307 L70 278 Q70 253 66 231 L65 205Z" fill="url(#bodyFill)"/>
   <path d="M127 195 Q114 207 101 207 L104 253 Q107 278 112 303 L118 329 Q125 337 133 330 Q136 324 133 307 L130 278 Q130 253 134 231 L135 205Z" fill="url(#bodyFill)"/>
-  <!-- Quadriceps highlights -->
   <path d="M76 213 Q86 219 94 214 L90 260 Q86 278 80 286 Q76 263 76 243Z" fill="${fill(push)}" opacity="${opacity(push)*.8}"/>
   <path d="M124 213 Q114 219 106 214 L110 260 Q114 278 120 286 Q124 263 124 243Z" fill="${fill(push)}" opacity="${opacity(push)*.8}"/>
-  <!-- Calves -->
   <path d="M69 284 Q80 292 88 283 L83 320 Q78 334 69 329 Q65 324 67 309Z" fill="url(#bodyFill)"/>
   <path d="M131 284 Q120 292 112 283 L117 320 Q122 334 131 329 Q135 324 133 309Z" fill="url(#bodyFill)"/>
-  <!-- Feet -->
   <path d="M68 326 Q76 333 84 327 Q89 333 88 340 Q81 345 62 342 Q57 338 68 326Z" fill="url(#bodyFill)"/>
   <path d="M132 326 Q124 333 116 327 Q111 333 112 340 Q119 345 138 342 Q143 338 132 326Z" fill="url(#bodyFill)"/>
  </g>
