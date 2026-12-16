@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en-GB">
 <head>
@@ -15,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>
-:root{--bg:#080808;--s1:#111;--s2:#191919;--s3:#242424;--line:#292929;--ink:#f5f5f5;--mut:#929292;--dim:#555;--acc:#ed3434;--brand:#ed3434;--good:#20e66b;--warn:#ffad24;--bad:#ff3838;--mus:#292929;--mus2:#383838;--nav:rgba(8,8,8,.82);--shadow:rgba(0,0,0,.22);--f:"Archivo",system-ui,sans-serif;color-scheme:dark}
-:root[data-theme="light"]{--bg:#f4f4f4;--s1:#fff;--s2:#eee;--s3:#e4e4e4;--line:#dedede;--ink:#171717;--mut:#737373;--dim:#aaa;--acc:#d92727;--brand:#d92727;--good:#0bbd51;--warn:#e99500;--bad:#ed3030;--mus:#d5d5d5;--mus2:#c5c5c5;--nav:rgba(244,244,244,.88);--shadow:rgba(0,0,0,.06);color-scheme:light}
+:root{--bg:#080808;--s1:#111;--s2:#191919;--s3:#242424;--line:#292929;--ink:#f5f5f5;--mut:#929292;--dim:#555;--acc:#ed3434;--brand:#ed3434;--good:#20e66b;--warn:#ffad24;--bad:#ff3838;--mus:#292929;--mus2:#383838;--nav:rgba(8,8,8,.82);--shadow:rgba(0,0,0,.22);--cal-cell:#202020;--cal-border:#3a3a3a;--cal-hover:#292929;--f:"Archivo",system-ui,sans-serif;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f4f4f4;--s1:#fff;--s2:#eee;--s3:#e4e4e4;--line:#dedede;--ink:#171717;--mut:#737373;--dim:#aaa;--acc:#d92727;--brand:#d92727;--good:#0bbd51;--warn:#e99500;--bad:#ed3030;--mus:#d5d5d5;--mus2:#c5c5c5;--nav:rgba(244,244,244,.88);--shadow:rgba(0,0,0,.06);--cal-cell:#f0f0f0;--cal-border:#d0d0d0;--cal-hover:#e5e5e5;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);transition:background .25s}
 body{margin:0;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% -12%,rgba(112,20,25,.17),transparent 48%),radial-gradient(ellipse at 100% 55%,rgba(70,18,20,.07),transparent 42%),var(--bg);color:var(--ink);font:400 15px/1.5 var(--f);-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top,0) max(16px,env(safe-area-inset-right,0)) 0 max(16px,env(safe-area-inset-left,0));transition:background .25s,color .25s}
@@ -90,17 +91,19 @@ p{margin:0}.mut{color:var(--mut)}.small{font-size:13px}h2{font-weight:650;font-s
 .activity-toggle svg{width:14px;height:14px;flex:none;transition:transform .2s ease}
 .mod.expanded .activity-toggle svg{transform:rotate(180deg)}
 .fold{display:block}.fold>div{overflow:visible;min-height:0}
+
+/* Four-day preview */
 .activity-preview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:1px 0 3px}
-.activity-preview .cd.pv{min-height:112px;aspect-ratio:auto;padding:10px 9px 10px;border-radius:10px;justify-content:flex-start;gap:8px}
-.activity-preview .pvr{display:flex;flex-direction:column;align-items:flex-start;gap:3px;z-index:1;white-space:nowrap}
+.activity-preview .cd.pv{min-height:116px;aspect-ratio:auto;padding:11px 9px 10px;border-radius:10px;justify-content:flex-start;gap:8px;background:var(--cal-cell);border:1px solid var(--cal-border)}
+.activity-preview .pvr{display:flex;flex-direction:column;align-items:flex-start;gap:4px;z-index:1;white-space:nowrap}
 .activity-preview .pvd{font-size:11px;font-weight:700;color:var(--mut);line-height:1.05;text-transform:uppercase;letter-spacing:.02em}
-.activity-preview .dn{font-size:16px;font-weight:800;line-height:1.1}
-.activity-preview .cal-info{margin-top:3px;gap:5px}
-.activity-preview .cal-kcal{font-size:14px;font-weight:800;line-height:1.1}
-.activity-preview .cal-weight{font-size:10px;line-height:1.15;gap:2px}
-.activity-preview .cal-trained{width:17px;height:17px;right:7px;bottom:7px;font-size:10px}
-.cd[data-q]:not(.sel){background:color-mix(in srgb,var(--q) 14%,var(--s2))}
-.cd[data-q]:not(.sel):not(.td){border-color:color-mix(in srgb,var(--q) 55%,var(--line))}
+.activity-preview .dn{font-size:17px;font-weight:800;line-height:1.1;color:var(--ink)}
+.activity-preview .cal-info{margin-top:3px;gap:6px}
+.activity-preview .cal-kcal{font-size:14px;font-weight:800;line-height:1.1;color:var(--ink)}
+.activity-preview .cal-weight{font-size:10px;line-height:1.15;gap:3px;color:var(--mut)}
+.activity-preview .cal-trained{width:13px;height:13px;right:6px;bottom:6px;font-size:8px}
+.cd[data-q]:not(.sel){background:color-mix(in srgb,var(--q) 14%,var(--cal-cell))}
+.cd[data-q]:not(.sel):not(.td){border-color:color-mix(in srgb,var(--q) 55%,var(--cal-border))}
 .cd.pv{cursor:default}
 .mod.expanded .activity-preview{display:none}
 .mod:not(.expanded) .legend,.mod:not(.expanded) #dayDetail,.mod:not(.expanded) #weightProgress{display:none}
@@ -113,17 +116,22 @@ p{margin:0}.mut{color:var(--mut)}.small{font-size:13px}h2{font-weight:650;font-s
 .cnav{display:flex;align-items:center;justify-content:space-between;padding:11px 2px 13px;border-top:1px solid var(--line);margin-top:2px}
 .cnav b{font-weight:700;font-size:15px}.cnav small{color:var(--mut);font-size:12px;margin-left:8px}
 .cnav button{width:34px;height:34px;border-radius:8px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font-size:19px;padding:0;cursor:pointer}.cnav button:disabled{opacity:.25}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dh{font-style:normal;font-size:10px;font-weight:700;color:var(--mut);text-align:center;padding:0 0 5px}
-.cd{position:relative;aspect-ratio:1/1.22;overflow:hidden;padding:5px 4px 4px;background:var(--s2);border:1px solid transparent;border-radius:6px;cursor:pointer;color:var(--mut);text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0}
-.cd .dn{font-size:11px;font-weight:700;line-height:1.1;z-index:1;color:var(--mut)}.cd.td .dn{color:var(--ink);font-weight:800}.cd.td{border-color:var(--brand)}
-.cd.sel{border-color:var(--brand);background:var(--s3);box-shadow:inset 0 0 0 1px var(--brand)}.cd.sel .dn{color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dh{font-style:normal;font-size:10px;font-weight:700;color:var(--mut);text-align:center;padding:0 0 5px}
+.cd{position:relative;aspect-ratio:1/1.28;overflow:hidden;padding:5px 4px 4px;background:var(--cal-cell);border:1px solid var(--cal-border);border-radius:8px;cursor:pointer;color:var(--mut);text-align:left;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;transition:background .15s,border-color .15s,box-shadow .15s}
+.cd:not(:disabled):not(.pv):hover{background:var(--cal-hover);border-color:var(--dim)}
+.cd .dn{font-size:11px;font-weight:750;line-height:1.1;z-index:1;color:var(--mut)}
+.cd.td .dn{color:var(--ink);font-weight:800}
+.cd.td{border-color:var(--brand);box-shadow:inset 0 0 0 1px rgba(237,52,52,.2)}
+.cd.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 13%,var(--cal-cell));box-shadow:inset 0 0 0 1px var(--brand)}
+.cd.sel .dn{color:var(--ink)}
 .cd:disabled{opacity:.25;cursor:default}
 .cd i{position:absolute;left:0;right:0;bottom:0;height:3px!important;background:var(--c)!important;opacity:1}
-.cal-info{display:flex;flex-direction:column;gap:3px;margin-top:5px;min-width:0;z-index:1}
-.cal-kcal{font-size:12px;line-height:1.1;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.cal-weight{display:flex;align-items:center;gap:2px;font-size:9px;line-height:1.1;color:var(--mut);white-space:nowrap}
+.cal-info{display:flex;flex-direction:column;gap:4px;margin-top:6px;min-width:0;z-index:1}
+.cal-kcal{font-size:12.5px;line-height:1.1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cal-weight{display:flex;align-items:center;gap:2px;font-size:9.5px;line-height:1.1;font-weight:600;color:var(--mut);white-space:nowrap}
 .cal-change{font-size:9px;font-weight:800}.cal-change.down,.weight-change.down{color:var(--good)}.cal-change.up,.weight-change.up{color:var(--warn)}
-.cal-trained{position:absolute;right:4px;bottom:5px;z-index:1;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#07140b;font-size:9px;font-weight:900}
+.cal-trained{position:absolute;right:4px;bottom:5px;z-index:1;width:12px;height:12px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#07140b;font-size:8px;font-weight:900}
 .day-detail{margin-top:13px;padding:13px;background:var(--bg);border:1px solid var(--line);border-radius:9px;display:flex;flex-direction:column;gap:12px;animation:drop .25s ease}
 @keyframes drop{from{opacity:0;transform:translateY(-4px)}}
 .day-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.day-detail-head b{font-size:14px}
@@ -149,20 +157,19 @@ p{margin:0}.mut{color:var(--mut)}.small{font-size:13px}h2{font-weight:650;font-s
 .weight-empty{font-size:12px;color:var(--mut);padding:12px 0 5px}
 
 /* Charts */
-.chart{margin-top:32px;display:flex;flex-direction:column;gap:12px}
+.chart{margin-top:32px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .chart>h2{font-size:19px}
 .chart svg{display:block;width:100%;height:auto;overflow:visible}
-svg text{font-family:var(--f);font-size:10px;fill:var(--mut)}
-.k-chart-card{padding:14px 12px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,var(--s1),var(--bg));box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.k-chart-card{padding:14px 12px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,var(--s1),var(--bg));box-shadow:0 8px 24px rgba(0,0,0,.1);min-width:0;overflow:hidden}
 .k-chart-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .k-chart-top strong{font-size:13px;font-weight:700}
 .k-chart-top small{font-size:10px;color:var(--mut)}
 .k-chart-key{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--mut);white-space:nowrap}
 .k-chart-scale{width:45px;height:6px;border-radius:99px;background:linear-gradient(90deg,#e5484d 0%,#f5a524 45%,#20c864 78%,#0c7a3e 100%);display:inline-block}
-.k-scroll{width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) transparent;padding-bottom:5px;overscroll-behavior-x:contain}
+.k-scroll{display:block;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) transparent;padding-bottom:5px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 .k-scroll::-webkit-scrollbar{height:4px}
 .k-scroll::-webkit-scrollbar-thumb{background:var(--dim);border-radius:10px}
-.k-scroll svg{display:block;height:245px;max-width:none}
+.k-scroll svg{display:block;height:245px;max-width:none;width:auto;overflow:visible}
 .k-chart-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .k-chart-foot small{font-size:10px;color:var(--mut)}
 .k-chart-foot b{color:var(--ink);font-weight:700}
@@ -196,18 +203,30 @@ nav a[aria-current]{color:var(--ink)}nav a[aria-current]::before{content:"";posi
  .gt-brand-name{font-size:21px}
  .top p{margin-left:60px;font-size:10px}
  .top-right{gap:7px}.streak{font-size:10px}.streak b{font-size:21px}
- .cal{gap:3px}.cd{padding:4px 3px}.cal-kcal{font-size:10px}.cal-weight{font-size:8px}.cd .dn{font-size:10px}
+ .cal{gap:4px}
+ .cd{padding:5px 3px;aspect-ratio:1/1.32}
+ .cal-kcal{font-size:10.5px}
+ .cal-weight{font-size:9px;gap:1px}
+ .cd .dn{font-size:10.5px}
  .day-detail-stats{gap:5px}.day-detail-stats b{font-size:12px}
  .activity-preview{gap:5px}
- .activity-preview .cd.pv{min-height:100px;padding:8px 6px}
- .activity-preview .pvd{font-size:9px}
- .activity-preview .dn{font-size:14px}
+ .activity-preview .cd.pv{min-height:108px;padding:9px 6px}
+ .activity-preview .pvd{font-size:10px}
+ .activity-preview .dn{font-size:15px}
  .activity-preview .cal-kcal{font-size:12px}
- .activity-preview .cal-weight{font-size:8px}
+ .activity-preview .cal-weight{font-size:9px}
  .activity-preview .cal-change{font-size:8px}
+ .activity-preview .cal-trained{width:13px;height:13px}
  .k-chart-card{padding:12px 9px 10px}
  .weight-progress{padding:12px 9px}
  .weight-stats{gap:10px}
+}
+@media(max-width:350px){
+ .activity-preview{gap:4px}
+ .activity-preview .cd.pv{padding:8px 5px;min-height:104px}
+ .activity-preview .cal-kcal{font-size:11px}
+ .activity-preview .cal-weight{font-size:8.5px}
+ .k-chart-top{align-items:flex-start;flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){
  *{transition:none!important;animation:none!important}
@@ -286,7 +305,7 @@ let savedTheme='dark';try{savedTheme=localStorage.getItem(themeKey)||'dark'}catc
 $('themeToggle').addEventListener('click',()=>{applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');draw();renderHome()});
 const WK=[];
 let P={},D={},cm=0,sel=null,open=true,logDirty=false,setDirty=false,setU=null,lwSel='',lDone=[];
-const U=()=>P.unit||'kg',wk=()=>P.wk&&P.wk.length?P.wk:WK,lbk=()=>U()==='kg'?1:LB;
+const U=()=>P.unit||'kg',wk=()=>P.wk&&P.wk.length?P.wk:WK,lbk=()=>U()==='kg'?1:LB();
 function fmt(kg){if(kg==null)return'-';if(U()==='kg')return kg.toFixed(1)+' kg';const lb=kg*LB;if(U()==='lb')return lb.toFixed(1)+' lb';const t=Math.round(lb);return`${Math.floor(t/14)} st ${t%14} lb`}
 const fmtD=kg=>U()==='kg'?Math.abs(kg).toFixed(1)+' kg':Math.abs(kg*LB).toFixed(1)+' lb';
 function wIn(box,id,label){$(box).innerHTML=U()==='st'?`<label>${label} (st)<input id="${id}A" type="number" inputmode="numeric" min="3" max="50"></label><label>and pounds<input id="${id}B" type="number" inputmode="decimal" step="0.1" min="0" max="13.9"></label>`:`<label>${label} (${U()})<input id="${id}A" type="number" inputmode="decimal" step="0.1" min="20" max="700"></label>`}
@@ -295,7 +314,7 @@ function wrW(id,kg){if(U()==='st'){if(kg==null){$(id+'A').value=$(id+'B').value=
 const sorted=()=>Object.keys(D).sort(),weighIns=()=>sorted().filter(d=>D[d].weight!=null).map(d=>({d,w:D[d].weight}));
 const avgAt=(l,d)=>{const x=l.filter(p=>p.d<=d&&diff(p.d,d)<7);return x.length?x.reduce((s,p)=>s+p.w,0)/x.length:null};
 const logged=d=>{const x=D[d];return!!x&&(x.kcal!=null||x.weight!=null||x.trained)};
-const split=e=>{const m=e.match(/^(.*?)\s+(\d+x\d+.*)$/);return m?[m[1],m[2]]:[e,''];};
+const split=e=>{const m=e.match(/^(.*?)\s+(\d+x\d+.*)$/);return m?[m[1],m[2]]:[e,'']};
 
 const r100=k=>Math.round(k/100)*100;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -378,18 +397,24 @@ let cur={g:0,m:0,wp:0,c:{push:0,pull:0}},raf,lastT='';
 function draw(){$('fig').innerHTML=body(cur.g,cur.m,cur.c);$('ring').innerHTML=ring(cur.wp)}
 function tween(t){const key=JSON.stringify(t)+JSON.stringify(RI);if(key===lastT)return;lastT=key;cancelAnimationFrame(raf);const f=JSON.parse(JSON.stringify(cur)),t0=performance.now(),mix=(a,b,e)=>a+(b-a)*e;const step=n=>{const k=reduce?1:clamp((n-t0)/1100),e=1-(1-k)**3;cur={g:mix(f.g,t.g,e),m:mix(f.m,t.m,e),wp:mix(f.wp,t.wp,e),c:{push:mix(f.c.push,t.c.push,e),pull:mix(f.c.pull,t.c.pull,e)}};draw();if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 
-/* Calorie chart: seven visible days, horizontally scrollable history */
+/* Calorie chart: seven days fit the visible screen width */
 function kcalChart(el,ds){
  const vals=ds.map(d=>D[d]?.kcal||0),target=num(P.kcalTarget)||0;
  if(!vals.some(Boolean)){el.innerHTML='<div class="k-chart-card"><p class="mut small">Log calories to see your chart.</p></div>';$('kNote').textContent='';return}
  const have=vals.filter(Boolean),hit=have.filter(v=>target&&r100(v)>=target-200).length,average=have.reduce((a,b)=>a+b,0)/have.length;
- const L=42,R=12,TT=28,B=42,pitch=62,bw=40,n=ds.length;
- const W=L+R+n*pitch,H=245;
+ const L=35,R=8,TT=28,B=42,H=245,n=ds.length;
+ el.innerHTML=`<div class="k-chart-card"><div class="k-chart-top"><strong>${target?'Daily target: '+target.toLocaleString('en-GB')+' kcal':'Daily intake'}</strong><span class="k-chart-key">Low <i class="k-chart-scale"></i> <b>Target+</b></span></div><div class="k-scroll" id="kScroll"></div><div class="k-chart-foot"><small>← Older days</small><small>Latest →</small></div></div>`;
+ const sc=el.querySelector('.k-scroll');
+ if(!sc)return;
+ const viewport=Math.max(180,sc.clientWidth);
+ const pitch=(viewport-L-R)/7;
+ const bw=Math.max(12,pitch*.64);
+ const W=L+R+n*pitch;
  const maxVal=Math.max(...vals,target,1000),max=Math.ceil(maxVal/500)*500,Y=v=>TT+(1-v/max)*(H-TT-B);
- let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Daily calorie intake. Scroll horizontally to see older days.">`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;max-width:none" role="img" aria-label="Daily calorie intake. Seven days shown at a time. Scroll horizontally to see older days.">`;
  for(let v=0;v<=max;v+=500){
   s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="${v%1000===0?1:.6}" opacity="${v%1000===0?.85:.45}"/>`;
-  if(v%1000===0||v===max)s+=`<text x="${L-7}" y="${Y(v)+3.5}" text-anchor="end" style="font-size:9px">${v.toLocaleString('en-GB')}</text>`;
+  if(v%1000===0||v===max)s+=`<text x="${L-5}" y="${Y(v)+3.5}" text-anchor="end" style="font-size:8px">${v.toLocaleString('en-GB')}</text>`;
  }
  if(target){
   s+=`<line x1="${L}" x2="${W-R}" y1="${Y(target)}" y2="${Y(target)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="4 4" opacity=".65"/>`;
@@ -399,19 +424,18 @@ function kcalChart(el,ds){
   const x=L+i*pitch+(pitch-bw)/2;
   if(v){
    const y=Y(v),height=Math.max(2,H-B-y);
-   s+=`<rect x="${x}" y="${y}" width="${bw}" height="${height}" rx="5" fill="${col(v)}"><title>${nice(ds[i])}: ${v.toLocaleString('en-GB')} kcal${target?` / ${target.toLocaleString('en-GB')} target`:''}</title></rect>`;
-   s+=`<text x="${x+bw/2}" y="${Math.max(13,y-7)}" text-anchor="middle" style="font-size:9px;font-weight:800;fill:var(--ink)">${kf(v)}</text>`;
+   s+=`<rect x="${x}" y="${y}" width="${bw}" height="${height}" rx="4" fill="${col(v)}"><title>${nice(ds[i])}: ${v.toLocaleString('en-GB')} kcal${target?` / ${target.toLocaleString('en-GB')} target`:''}</title></rect>`;
+   s+=`<text x="${x+bw/2}" y="${Math.max(13,y-7)}" text-anchor="middle" style="font-size:${Math.min(9,Math.max(7,pitch*.14))}px;font-weight:800;fill:var(--ink)">${kf(v)}</text>`;
   }else{
    s+=`<rect x="${x}" y="${H-B-3}" width="${bw}" height="3" rx="2" fill="var(--line)"/>`;
   }
   const date=parse(ds[i]),isT=ds[i]===today(),weekday=date.toLocaleDateString('en-GB',{weekday:'short'}),day=date.getDate();
-  s+=`<text x="${x+bw/2}" y="${H-23}" text-anchor="middle" style="font-size:9px;${isT?'fill:var(--brand);font-weight:800':''}">${weekday}</text>`;
+  s+=`<text x="${x+bw/2}" y="${H-23}" text-anchor="middle" style="font-size:${Math.min(9,Math.max(7,pitch*.15))}px;${isT?'fill:var(--brand);font-weight:800':''}">${weekday}</text>`;
   s+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" style="font-size:11px;font-weight:${isT?800:600};fill:${isT?'var(--brand)':'var(--ink)'}">${day}</text>`;
  });
  s+='</svg>';
- el.innerHTML=`<div class="k-chart-card"><div class="k-chart-top"><strong>${target?'Daily target: '+target.toLocaleString('en-GB')+' kcal':'Daily intake'}</strong><span class="k-chart-key">Low <i class="k-chart-scale"></i> <b>Target+</b></span></div><div class="k-scroll" id="kScroll">${s}</div><div class="k-chart-foot"><small>← Older days</small><small>Latest →</small></div></div>`;
- const sc=el.querySelector('.k-scroll');
- if(sc)requestAnimationFrame(()=>{sc.scrollLeft=sc.scrollWidth-sc.clientWidth});
+ sc.innerHTML=s;
+ requestAnimationFrame(()=>{sc.scrollLeft=sc.scrollWidth-sc.clientWidth});
  $('kNote').textContent=`28-day average: ${Math.round(average).toLocaleString('en-GB')} kcal. ${target?`Target reached on ${hit} of ${have.length} logged days.`:'Set a calorie target in Setup to compare your intake.'}`;
 }
 
@@ -490,7 +514,7 @@ function calendar(){
   const prev=allW.filter(p=>p.d<d).at(-1),delta=x.weight!=null&&prev?x.weight-prev.w:null;
   const arrow=delta==null||Math.abs(delta)<.05?'':`<span class="cal-change ${delta<0?'down':'up'}">${delta>0?'↑':'↓'}</span>`;
   const calories=x.kcal!=null?`<span class="cal-kcal">${kf(x.kcal)}</span>`:'';
-  const weight=x.weight!=null?`<span class="cal-weight">${esc(fmt(x.weight))}${arrow}</span>`:'';
+  const weight=x.weight!=null?`<span class="cal-weight" title="${esc(fmt(x.weight))}">${esc(fmt(x.weight))}${arrow}</span>`:'';
   const workout=x.trained?'<span class="cal-trained">✓</span>':'';
   const q=dayQ(d);
   h+=`<button type="button" data-d="${d}" class="cd${d===today()?' td':''}${d===sel?' sel':''}" aria-label="${longDay(d)}"${q?` data-q style="--q:${q}"`:''}${d>today()?' disabled':''}><span class="dn">${k}</span><span class="cal-info">${calories}${weight}</span>${workout}<i style="--c:${q||'transparent'}"></i></button>`;
@@ -675,6 +699,17 @@ route();
 navigator.storage?.persist?.().catch(()=>{});
 const opened=today();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==opened)location.reload()});
+
+/* Recalculate the calorie chart when the screen changes size */
+let chartResizeFrame=0;
+addEventListener('resize',()=>{
+ cancelAnimationFrame(chartResizeFrame);
+ chartResizeFrame=requestAnimationFrame(()=>{
+  if(!$('v-progress').hidden){
+   kcalChart($('kChart'),[...Array(28)].map((_,i)=>addDays(today(),i-27)));
+  }
+ });
+});
 
 /* Animated loading progress */
 const loader=$('gt-loader'),loaderBar=$('loader-progress'),loaderStatus=$('loader-status');
